@@ -1,0 +1,273 @@
+"""Biblioteca de desenhos reutilizáveis, no estilo nanquim.
+
+Cada função desenha em torno da origem (0, 0), num tamanho-base de ~200 px.
+Posicione e escale com:   with sc.at(x, y, escala): desenhos.navio(sc)
+A origem é o ponto de apoio no chão (centro da base), salvo indicação.
+"""
+import math
+from .engine import arc, bez, circle, rect, wavy, line, INK, RED, GOO, PAPER
+
+def pessoa(sc, h=200, bracos='baixo', corte=None, capacete=False, coroa=False):
+    """Boneco de palito. bracos: 'baixo' | 'cima' | 'frente' | 'cintura'. corte=y local (negativo) onde o corpo some (afundado)."""
+    r = h * 0.11
+    hy = -h + r
+    sc.s(circle(0, hy, r, 30), 4)
+    if capacete:
+        sc.s(arc(0, hy, r * 1.3, r * 1.05, 180, 360, 20) + [(-r * 1.3, hy)], 5)
+    if coroa:
+        sc.s([(-r, hy - r), (-r, hy - r * 2), (-r * 0.5, hy - r * 1.4), (0, hy - r * 2.2), (r * 0.5, hy - r * 1.4), (r, hy - r * 2), (r, hy - r)], 4, RED)
+    neck, hip = -h + 2 * r, -h * 0.42
+    sc.s([(0, neck), (0, hip if corte is None else max(neck, min(hip, corte)))], 4)
+    a = {'baixo': [(-h * .22, neck + h * .35), (0, neck + h * .09), (h * .22, neck + h * .35)],
+         'cima': [(-h * .27, neck - h * .3), (0, neck + h * .09), (h * .27, neck - h * .3)],
+         'frente': [(-h * .2, neck + h * .3), (0, neck + h * .09), (h * .3, neck + h * .05)],
+         'cintura': [(-h * .05, hip), (-h * .18, neck + h * .2), (0, neck + h * .09), (h * .18, neck + h * .2), (h * .05, hip)]}[bracos]
+    sc.s(a, 4)
+    if corte is None:
+        sc.s([(-h * .15, 0), (0, hip), (h * .15, 0)], 4)
+
+def soldado(sc, h=200, lanca=True, escudo=True):
+    pessoa(sc, h, 'frente', capacete=True)
+    if lanca:
+        sc.s([(h * .3, -h * 1.05), (h * .3, 0)], 4)
+        sc.s([(h * .26, -h * 1.0), (h * .3, -h * 1.12), (h * .34, -h * 1.0)], 4)
+    if escudo:
+        sc.s(arc(-h * .18, -h * .55, h * .14, h * .2, 0, 360, 30), 4)
+        sc.s([(-h * .18, -h * .72), (-h * .18, -h * .38)], 2)
+
+def casa(sc, w=160, h=140):
+    sc.s(rect(-w / 2, -h, w, h), 4)
+    sc.s([(-w / 2 - 12, -h), (0, -h - w * 0.45), (w / 2 + 12, -h)], 4)
+    sc.s(rect(-w * .12, -h * .45, w * .24, h * .45), 3)
+    sc.s(rect(w * .2, -h * .8, w * .18, h * .2), 3)
+
+def predio(sc, w=120, h=300, janelas=True):
+    sc.s(rect(-w / 2, -h, w, h), 4)
+    if janelas:
+        for yy in range(int(-h + 40), -30, 55):
+            for xx in range(int(-w / 2 + 18), int(w / 2 - 18), 32):
+                sc.s([(xx, yy), (xx + 12, yy)], 3)
+
+def igreja(sc, w=140, h=260):
+    sc.s(rect(-w / 2, -h, w, h), 4)
+    sc.s([(-w / 2, -h), (0, -h - 120), (w / 2, -h)], 4)
+    sc.s([(0, -h - 120), (0, -h - 170)], 4); sc.s([(-14, -h - 150), (14, -h - 150)], 4)
+    sc.s(arc(0, -50, 22, 30, 180, 360, 16) + [(22, 0), (-22, 0), (-22, -50)], 3)
+
+def castelo(sc, w=360, h=220):
+    sc.s(rect(-w / 2, -h, w, h), 4)
+    for x in (-w / 2, w / 2 - 70):
+        sc.s(rect(x, -h - 90, 70, h + 90), 4)
+        for k in range(3):
+            sc.s(rect(x + k * 25, -h - 110, 14, 20), 3)
+    for k in range(int((w - 140) / 30)):
+        sc.s(rect(-w / 2 + 75 + k * 30, -h - 18, 16, 18), 3)
+    sc.s(arc(0, -70, 40, 60, 180, 360, 20) + [(40, 0), (-40, 0), (-40, -70)], 4)
+    sc.s([(w / 2 - 35, -h - 110), (w / 2 - 35, -h - 180)], 3); sc.s([(w / 2 - 35, -h - 180), (w / 2 + 15, -h - 165), (w / 2 - 35, -h - 150)], 3, RED)
+
+def coroa(sc, w=200):
+    h = w * .5
+    p = [(-w / 2, 0), (-w / 2, -h), (-w / 4, -h * .45), (0, -h * 1.1), (w / 4, -h * .45), (w / 2, -h), (w / 2, 0), (-w / 2, 0)]
+    sc.s(p, 5); sc.fill(p, RED, 120)
+    for x in (-w / 2, 0, w / 2):
+        sc.s(circle(x, -h * (1.1 if x == 0 else 1) - 10, 8, 12), 3)
+
+def piramide(sc, w=360):
+    h = w * .62
+    sc.s([(-w / 2, 0), (0, -h), (w / 2, 0), (-w / 2, 0)], 4)
+    sc.s([(0, -h), (w * .15, 0)], 3)
+    for k in range(1, 6):
+        y = -h * k / 6
+        x = w / 2 * (1 - k / 6)
+        sc.s([(-x, y), (x * .3, y)], 2)
+
+def templo(sc, w=360, h=240, colunas=6):
+    sc.s([(-w / 2 - 20, -h), (0, -h - 80), (w / 2 + 20, -h), (-w / 2 - 20, -h)], 4)
+    sc.s(rect(-w / 2 - 10, -h, w + 20, 20), 3)
+    for k in range(colunas):
+        x = -w / 2 + 20 + k * (w - 40) / (colunas - 1)
+        sc.s([(x - 10, -h + 20), (x - 10, -20)], 3); sc.s([(x + 10, -h + 20), (x + 10, -20)], 3)
+    sc.s(rect(-w / 2 - 25, -20, w + 50, 20), 4)
+
+def arvore(sc, h=220):
+    sc.s([(-8, 0), (-6, -h * .45)], 4); sc.s([(8, 0), (6, -h * .45)], 4)
+    sc.s(bez((-6, -h * .45), (-h * .45, -h * .5), (-h * .35, -h * 1.05), (0, -h), 20) + bez((0, -h), (h * .35, -h * 1.05), (h * .45, -h * .5), (6, -h * .45), 20), 4)
+
+def montanhas(sc, w=600):
+    sc.s([(-w / 2, 0), (-w * .2, -w * .45), (0, -w * .2), (w * .18, -w * .38), (w / 2, 0)], 4)
+    sc.s([(-w * .28, -w * .34), (-w * .2, -w * .45), (-w * .12, -w * .34)], 3)
+
+def sol(sc, r=70):
+    sc.s(circle(0, 0, r, 40), 5)
+    for a in range(0, 360, 30):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        sc.s([(c * r * 1.3, s * r * 1.3), (c * r * 1.75, s * r * 1.75)], 4)
+
+def lua(sc, r=70):
+    sc.s(arc(0, 0, r, r, 60, 300, 40) + bez((r * .5, -r * .87), (-r * .1, -r * .5), (-r * .1, r * .5), (r * .5, r * .87), 20), 5)
+
+def nuvem(sc, w=220):
+    sc.s(arc(-w * .25, 0, w * .22, w * .2, 90, 270, 16) + arc(0, -w * .1, w * .25, w * .25, 180, 360, 20) + arc(w * .27, 0, w * .2, w * .2, 270, 450, 16) + [(-w * .25, w * .2)], 4)
+
+def onda(sc, w=900, h=700, cor=GOO):
+    """Onda gigante quebrando para a direita; origem = base esquerda."""
+    back = bez((0, 0), (w * .22, -h * .2), (w * .3, -h * .87), (w * .6, -h), 40)
+    lip = bez((w * .6, -h), (w * .76, -h * 1.03), (w * .88, -h * .9), (w * .87, -h * .75), 24) + bez((w * .87, -h * .75), (w * .86, -h * .65), (w * .79, -h * .64), (w * .78, -h * .72), 14)
+    front = bez((w * .77, -h * .76), (w * .7, -h * .55), (w * .78, -h * .18), (w, 0), 30)
+    sc.s(back, 6); sc.s(lip, 6); sc.s(front, 5)
+    sc.fill(back + lip + front + [(0, 0)], cor, 175)
+
+def navio(sc, w=360):
+    h = w * .22
+    sc.s([(-w / 2, -h), (-w * .38, 0), (w * .38, 0), (w / 2, -h), (-w / 2, -h)], 5)
+    for k in range(3):
+        sc.s(circle(-w * .2 + k * w * .2, -h * .5, 7, 12), 3)
+    for x, mh in ((-w * .18, w * .75), (w * .12, w * .9)):
+        sc.s([(x, -h), (x, -h - mh)], 4)
+        sc.s(bez((x - w * .02, -h - mh * .92), (x + w * .16, -h - mh * .75), (x + w * .16, -h - mh * .35), (x - w * .02, -h - mh * .2), 16) + [(x - w * .02, -h - mh * .92)], 4)
+    sc.s([(w * .12, -h - w * .9), (w * .12 + 40, -h - w * .86), (w * .12, -h - w * .82)], 3, RED)
+
+def agua(sc, w=800, linhas=2):
+    for k in range(linhas):
+        sc.s(wavy(-w / 2, w / 2, k * 28, 5, 60), 2)
+
+def tanque_cilindro(sc, w=300, h=460, aneis=4):
+    rx, ry = w / 2, w * .11
+    sc.s(arc(0, -h, rx, ry, 0, 360, 60), 4)
+    sc.s([(-rx, -h), (-rx, 0)], 4); sc.s([(rx, -h), (rx, 0)], 4)
+    sc.s(arc(0, 0, rx, ry, 0, 180, 40), 4)
+    for k in range(1, aneis + 1):
+        sc.s(arc(0, -h * k / (aneis + 1), rx, ry, 10, 170, 30), 2)
+    sc.s([(-rx, -h), (0, -h - 70), (rx, -h)], 4)
+
+def carroca(sc, w=260):
+    sc.s(rect(-w / 2, -w * .55, w, w * .3), 4)
+    for x in (-w * .3, w * .3):
+        sc.s(circle(x, -w * .18, w * .18, 30), 4)
+        for a in range(0, 180, 45):
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            sc.s([(x + c * w * .18, -w * .18 + s * w * .18), (x - c * w * .18, -w * .18 - s * w * .18)], 2)
+    sc.s([(w / 2, -w * .45), (w * .85, -w * .3)], 4)
+
+def canhao(sc, w=260):
+    sc.s([(-w * .45, -w * .38), (w * .45, -w * .52), (w * .47, -w * .42), (-w * .4, -w * .26), (-w * .45, -w * .38)], 5)
+    sc.s(circle(-w * .1, -w * .18, w * .18, 30), 4)
+    sc.s([(-w * .45, 0), (w * .3, 0)], 3)
+
+def espada(sc, h=300):
+    sc.s([(-10, -h * .2), (0, -h), (10, -h * .2), (-10, -h * .2)], 4)
+    sc.s([(-h * .18, -h * .2), (h * .18, -h * .2)], 6)
+    sc.s([(0, -h * .2), (0, 0)], 7); sc.s(circle(0, 8, 10, 14), 4)
+
+def escudo(sc, w=200):
+    p = [(-w / 2, -w), (w / 2, -w), (w / 2, -w * .45), (0, 0), (-w / 2, -w * .45), (-w / 2, -w)]
+    sc.s(p, 5); sc.s([(0, -w), (0, -w * .05)], 3, RED); sc.s([(-w / 2, -w * .62), (w / 2, -w * .62)], 3, RED)
+
+def pergaminho(sc, w=320, h=220, linhas=5):
+    sc.s(rect(-w / 2, -h, w, h), 4)
+    sc.s(arc(-w / 2, -h / 2, 18, h / 2, 90, 270, 20), 4); sc.s(arc(w / 2, -h / 2, 18, h / 2, -90, 90, 20), 4)
+    for k in range(linhas):
+        y = -h + 35 + k * (h - 60) / max(1, linhas - 1)
+        sc.s(wavy(-w / 2 + 30, w / 2 - 30 - (60 if k == linhas - 1 else 0), y, 2, 30), 2)
+
+def livro(sc, w=300):
+    h = w * .6
+    sc.s(bez((0, -h * .1), (-w * .2, -h * .2), (-w * .4, -h * .15), (-w / 2, -h * .05), 12) + [(-w / 2, -h)] + bez((-w / 2, -h), (-w * .4, -h * 1.1), (-w * .2, -h * 1.15), (0, -h), 12) + [(0, -h * .1)], 4)
+    sc.s(bez((0, -h * .1), (w * .2, -h * .2), (w * .4, -h * .15), (w / 2, -h * .05), 12) + [(w / 2, -h)] + bez((w / 2, -h), (w * .4, -h * 1.1), (w * .2, -h * 1.15), (0, -h), 12), 4)
+    for k in range(4):
+        y = -h * .85 + k * h * .18
+        sc.s([(-w * .42, y), (-w * .08, y - 6)], 2); sc.s([(w * .08, y - 6), (w * .42, y)], 2)
+
+def ampulheta(sc, h=300):
+    w = h * .55
+    sc.s([(-w / 2, -h), (w / 2, -h)], 5); sc.s([(-w / 2, 0), (w / 2, 0)], 5)
+    sc.s(bez((-w * .42, -h), (-w * .42, -h * .6), (-8, -h * .55), (-8, -h / 2), 14) + bez((-8, -h / 2), (-8, -h * .45), (-w * .42, -h * .4), (-w * .42, 0), 14), 4)
+    sc.s(bez((w * .42, -h), (w * .42, -h * .6), (8, -h * .55), (8, -h / 2), 14) + bez((8, -h / 2), (8, -h * .45), (w * .42, -h * .4), (w * .42, 0), 14), 4)
+    p = [(-w * .3, -8), (0, -h * .2), (w * .3, -8)]
+    sc.s(p, 3, RED); sc.fill(p + [(-w * .3, -8)], RED, 200)
+    sc.s([(0, -h * .48), (0, -h * .2)], 2, RED)
+
+def bussola(sc, r=150):
+    sc.s(circle(0, 0, r, 50), 4); sc.s(circle(0, 0, r * .8, 50), 2)
+    sc.s([(0, -r * 1.2), (r * .15, -r * .15), (r * 1.2, 0), (r * .15, r * .15), (0, r * 1.2), (-r * .15, r * .15), (-r * 1.2, 0), (-r * .15, -r * .15), (0, -r * 1.2)], 4)
+    sc.s([(0, -r * 1.2), (r * .15, -r * .15), (0, 0), (0, -r * 1.2)], 3, RED)
+
+def globo(sc, r=180):
+    sc.s(circle(0, 0, r, 50), 5)
+    for k in (-.6, 0, .6):
+        sc.s(arc(0, r * k * .9, r * math.sqrt(1 - (k * .9) ** 2), r * .12, 0, 180, 30), 2)
+    sc.s(arc(0, 0, r * .45, r, -90, 90, 30), 2); sc.s(arc(0, 0, r * .45, r, 90, 270, 30), 2)
+
+def mapa_moldura(sc, w=700, h=440):
+    """Folha de mapa antigo com rosa dos ventos no canto; origem = centro."""
+    sc.s(rect(-w / 2, -h / 2, w, h), 4); sc.s(rect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28), 2)
+    with sc.at(w / 2 - 80, h / 2 - 80, .35):
+        bussola(sc, 150)
+
+def costa(sc, pts):
+    """Linha de costa com hachuras do lado do mar (pts em coordenadas locais)."""
+    sc.s(pts, 4)
+    for (x0, y0), (x1, y1) in list(zip(pts, pts[1:]))[::2]:
+        sc.s([(x0 + 6, y0 + 10), (x0 + 22, y0 + 22)], 2)
+
+def seta(sc, x0, y0, x1, y1, cor=RED, w=4):
+    sc.s([(x0, y0), (x1, y1)], w, cor)
+    a = math.atan2(y1 - y0, x1 - x0)
+    for d in (2.6, -2.6):
+        sc.s([(x1, y1), (x1 + 26 * math.cos(a + d), y1 + 26 * math.sin(a + d))], w, cor)
+
+def regua(sc, x, y0, y1, cor=RED):
+    """Seta dupla de medida vertical."""
+    sc.s([(x, y0), (x, y1)], 4, cor)
+    sc.s([(x - 15, y0 + 25), (x, y0), (x + 15, y0 + 25)], 4, cor)
+    sc.s([(x - 15, y1 - 25), (x, y1), (x + 15, y1 - 25)], 4, cor)
+
+def vela(sc, h=200):
+    sc.s(rect(-22, -h, 44, h), 4)
+    chama = bez((0, -h - 10), (-26, -h - 40), (-6, -h - 70), (0, -h - 95), 14) + bez((0, -h - 95), (8, -h - 70), (26, -h - 40), (0, -h - 10), 14)
+    sc.s(chama, 3, RED); sc.fill(chama, RED, 150)
+
+def tumulo(sc, w=140):
+    p = [(-w / 2, 0), (-w / 2, -w * .9)] + arc(0, -w * .9, w / 2, w / 2, 180, 360, 20) + [(w / 2, 0)]
+    sc.s(p, 4); sc.s([(-w * .2, -w * .9), (w * .2, -w * .9)], 3); sc.s([(0, -w * 1.15), (0, -w * .55)], 3)
+
+def relogio(sc, r=120, h=10, m=10):
+    sc.s(circle(0, 0, r, 50), 5)
+    for k in range(12):
+        a = math.radians(k * 30)
+        sc.s([(math.sin(a) * r * .82, -math.cos(a) * r * .82), (math.sin(a) * r * .95, -math.cos(a) * r * .95)], 3)
+    ah, am = math.radians((h % 12) * 30 + m * .5), math.radians(m * 6)
+    sc.s([(0, 0), (math.sin(ah) * r * .5, -math.cos(ah) * r * .5)], 6)
+    sc.s([(0, 0), (math.sin(am) * r * .75, -math.cos(am) * r * .75)], 4, RED)
+
+def aviao(sc, w=360):
+    sc.s(bez((-w / 2, 0), (-w * .3, -w * .08), (w * .3, -w * .08), (w / 2, 0), 20) + bez((w / 2, 0), (w * .3, w * .06), (-w * .3, w * .06), (-w / 2, 0), 20), 4)
+    sc.s([(-w * .05, -w * .04), (w * .1, -w * .3), (w * .2, -w * .3), (w * .12, -w * .02)], 4)
+    sc.s([(-w * .05, w * .03), (w * .1, w * .25), (w * .2, w * .25), (w * .12, w * .03)], 4)
+    sc.s([(-w * .45, -w * .02), (-w * .5, -w * .15), (-w * .42, -w * .15), (-w * .38, -w * .04)], 4)
+
+def tanque_guerra(sc, w=360):
+    sc.s([(-w / 2, -w * .1), (w / 2, -w * .1)] + arc(w / 2 - w * .1, 0, w * .1, w * .1, -90, 90, 10) + [(-w / 2 + w * .1, w * .1)] + arc(-w / 2 + w * .1, 0, w * .1, w * .1, 90, 270, 10), 4)
+    for k in range(6):
+        sc.s(circle(-w * .38 + k * w * .152, 0, w * .05, 12), 3)
+    sc.s(rect(-w * .38, -w * .28, w * .7, w * .18), 4)
+    sc.s(rect(-w * .18, -w * .42, w * .34, w * .14), 4)
+    sc.s([(w * .16, -w * .36), (w * .62, -w * .38)], 6)
+
+def multidao(sc, w=600, n=9, h=120):
+    for k in range(n):
+        x = -w / 2 + k * w / (n - 1)
+        hh = h * (0.85 + 0.15 * math.sin(k * 1.7))
+        sc.s(circle(x, -hh, hh * .14, 16), 3)
+        sc.s(arc(x, -hh * .25, hh * .22, hh * .62, 180, 360, 16), 3)
+
+def chao(sc, x0, x1, y=0):
+    sc.s(wavy(x0, x1, y, 2, 180), 4)
+
+def penapena_logo(sc, s=1.0):
+    """Logo do canal: pena de nanquim com gota vermelha (origem = ponta da pena)."""
+    nib = [(0, 0), (-60, -90), (-90, -180), (-90, -270), (0, -400), (90, -270), (90, -180), (60, -90), (0, 0)]
+    sc.s(nib, 6); sc.fill(nib, INK, 255)
+    sc.s([(0, -230), (0, -15)], 5, PAPER)
+    drop = bez((0, 40), (-25, 75), (-35, 95), (-25, 115), 12) + bez((-25, 115), (-12, 135), (12, 135), (25, 115), 12) + bez((25, 115), (35, 95), (25, 75), (0, 40), 12)
+    sc.s(drop, 4, RED); sc.fill(drop, RED, 255)

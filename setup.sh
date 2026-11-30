@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Prepara o ambiente: bibliotecas, fontes IM Fell (npm) e modelo de voz Kokoro (GitHub releases).
+set -e
+C="$HOME/.cache/tinta"; mkdir -p "$C/fonts"
+pip install --break-system-packages -q kokoro-onnx soundfile pillow numpy 2>/dev/null || pip install -q kokoro-onnx soundfile pillow numpy
+if [ ! -f "$C/fonts/fellsc.woff" ]; then
+  T=$(mktemp -d); cd "$T"
+  npm pack @fontsource/im-fell-english-sc @fontsource/im-fell-english --silent >/dev/null
+  for t in *.tgz; do mkdir -p "${t%.tgz}"; tar xzf "$t" -C "${t%.tgz}"; done
+  cp fontsource-im-fell-english-[0-9]*/package/files/im-fell-english-latin-400-normal.woff "$C/fonts/fell.woff"
+  cp fontsource-im-fell-english-[0-9]*/package/files/im-fell-english-latin-400-italic.woff "$C/fonts/fell-i.woff"
+  cp fontsource-im-fell-english-sc-*/package/files/im-fell-english-sc-latin-400-normal.woff "$C/fonts/fellsc.woff"
+  cd - >/dev/null; rm -rf "$T"
+fi
+R=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+[ -f "$C/voices-v1.0.bin" ] || curl -sL -o "$C/voices-v1.0.bin" "$R/voices-v1.0.bin"
+[ -f "$C/kokoro-v1.0.onnx" ] || curl -sL -o "$C/kokoro-v1.0.onnx" "$R/kokoro-v1.0.onnx"
+which ffmpeg >/dev/null || { echo "ffmpeg não encontrado"; exit 1; }
+echo "ambiente pronto"
