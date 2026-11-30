@@ -27,7 +27,13 @@ if '--amostra' in sys.argv:
     print('amostras em', work)
 else:
     out = engine.build_video(scenes, fmt, os.path.join('out', nome + '.mp4'), work)
-    print('vídeo:', out)
+    if os.path.getsize(out) > 95e6:
+        import subprocess
+        tmp = out + '.small.mp4'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27',
+                        '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', tmp], check=True)
+        os.replace(tmp, out)
+    print('vídeo:', out, f'{os.path.getsize(out) / 1e6:.1f} MB')
     if getattr(mod, 'THUMB', None):
         t = mod.THUMB
         print('thumb:', engine.build_thumbnail(t['cena'](), t['palavras'], t.get('vermelha'), os.path.join('out', nome + '_thumb.jpg')))

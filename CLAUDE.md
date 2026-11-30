@@ -34,12 +34,21 @@ python build.py videos/<arquivo>.py             # out/<nome>.mp4 (+ out/<nome>_t
 ```
 Confira duração (`ffprobe`): Shorts precisam ter menos de 60 s.
 
-## Publicar (só depois do "sim" do usuário para o lote da semana)
-1. Suba os arquivos como assets de uma release pública da semana:
-   `gh release create semana-AAAA-MM-DD out/*.mp4 out/*_thumb.jpg --repo adrianomdc/tinta-e-sombra --title "Semana AAAA-MM-DD" --notes "Vídeos da semana"`
-   URL pública de cada arquivo: `https://github.com/adrianomdc/tinta-e-sombra/releases/download/semana-AAAA-MM-DD/<arquivo>`
-2. No Buffer, `create_post` no canal acima com `schedulingType: automatic`, `mode: customScheduled`, `dueAt` em -03:00, `assets: [{video: {url}}]`, `text` = descrição, e `metadata.youtube` = `{type: 'short'|'regularVideo', title, categoryId: '27' (Educação), privacy: 'public', madeForKids: false, isAiGenerated: true}`.
-   Antes do "sim", crie os posts com `saveToDraft: true` para o usuário revisar.
-3. Marque "Agendado" na coluna Status do calendário.
+## Publicar (rascunhos sempre; agendar só depois do "sim" do usuário para o lote)
+Releases do GitHub NÃO funcionam nesta sessão. Use um branch órfão de mídia por semana:
+```
+mkdir /tmp/midia && cd /tmp/midia && git init -q -b midia-AAAA-MM-DD
+git remote add origin https://github.com/adrianomdc/tinta-e-sombra
+cp <repo>/out/*.mp4 <repo>/out/*_thumb.jpg . && git add -A && git commit -m "Mídia da semana AAAA-MM-DD" && git push origin midia-AAAA-MM-DD
+```
+(AAAA-MM-DD = segunda-feira da semana.) Link público de cada arquivo:
+`https://raw.githubusercontent.com/adrianomdc/tinta-e-sombra/midia-AAAA-MM-DD/<arquivo>` — confira com `curl -sI` (HTTP 200).
+Arquivos precisam ter menos de 95 MB (o build.py já recomprime acima disso).
 
-Nunca publique sem o "sim" explícito do usuário para aquele lote. Nunca apague releases, posts ou linhas do calendário.
+No Buffer, `create_post` no canal acima com `saveToDraft: true`, `schedulingType: automatic`, `mode: customScheduled`,
+`dueAt` em -03:00, `assets: [{video: {url}}]`, `text` = descrição, e
+`metadata.youtube` = `{type: 'short'|'regularVideo', title, categoryId: '27', privacy: 'public', madeForKids: false, isAiGenerated: true}`.
+Antes de criar, confira com `list_posts` que não existe post para o mesmo horário (evita duplicar).
+Quando o usuário responder "sim" ao lote, os rascunhos são agendados (status "Agendado" no calendário).
+
+Nunca publique nem agende sem o "sim" explícito do usuário para aquele lote. Nunca apague branches, posts ou linhas do calendário.
