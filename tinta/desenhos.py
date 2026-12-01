@@ -273,17 +273,29 @@ def penapena_logo(sc, s=1.0):
     sc.s(drop, 4, RED); sc.fill(drop, RED, 255)
 
 def chamas(sc, w=300, h=260, preencher=True):
-    """Labaredas (origem = base central)."""
-    n = 4
+    """Labaredas com várias línguas de fogo curvas (origem = base central)."""
+    import random as _r
+    rnd = _r.Random(int(w * 7 + h))
+    n = max(3, int(w / 140))
+    tw = w / n
     pts = [(-w / 2, 0)]
     for k in range(n):
-        x0 = -w / 2 + k * w / n
-        top = -h * (0.65 + 0.35 * ((k * 7) % 3) / 2)
-        pts += bez((x0, 0 if k == 0 else -h * .25), (x0 + w / n * .1, top * .7), (x0 + w / n * .7, top * 1.05), (x0 + w / n * .5, top), 10)[1:]
-        pts += bez((x0 + w / n * .5, top), (x0 + w / n * .7, top * .6), (x0 + w / n * .9, -h * .3), (x0 + w / n, -h * .25 if k < n - 1 else 0), 10)[1:]
+        x0 = -w / 2 + k * tw
+        top = -h * rnd.uniform(0.55, 1.0)
+        lean = rnd.uniform(-0.35, 0.35) * tw
+        base_y = 0 if k == 0 else -h * rnd.uniform(0.12, 0.28)
+        tip = (x0 + tw * .5 + lean, top)
+        pts += bez((x0, base_y), (x0 - tw * .2, top * .55), (x0 + tw * .15, top * .8), tip, 14)[1:]
+        nxt = 0 if k == n - 1 else -h * rnd.uniform(0.12, 0.28)
+        pts += bez(tip, (x0 + tw * .75, top * .75), (x0 + tw * 1.2, top * .4), (x0 + tw, nxt), 14)[1:]
     sc.s(pts + [(-w / 2, 0)], 4, RED)
     if preencher:
-        sc.fill(pts, RED, 120)
+        sc.fill(pts, RED, 85)
+    for k in range(n):
+        x = -w / 2 + (k + .5) * tw
+        hh = h * rnd.uniform(0.3, 0.5)
+        inner = bez((x - tw * .25, 0), (x - tw * .35, -hh * .55), (x - tw * .05, -hh * .8), (x + tw * .05, -hh), 10) + bez((x + tw * .05, -hh), (x + tw * .3, -hh * .7), (x + tw * .35, -hh * .3), (x + tw * .22, 0), 10)
+        sc.s(inner, 3, RED)
 
 def fumaca(sc, h=300):
     for k in range(3):
@@ -362,3 +374,140 @@ def terra_arco(sc, w=1000, h=220):
     """Curvatura da Terra vista da órbita (origem = centro do arco)."""
     sc.s(arc(0, h * 3.5, w * .75, h * 4, 200, 340, 60), 5)
     sc.s(arc(0, h * 3.5 + 18, w * .75, h * 4, 205, 335, 60), 2)
+
+def termometro(sc, h=320, nivel=0.5):
+    w = h * .16
+    sc.s(arc(0, -w * .6, w * .6, w * .6, -60, 240, 24), 4)
+    sc.s([(-w * .3, -w * 1.1), (-w * .3, -h), ], 4); sc.s([(w * .3, -w * 1.1), (w * .3, -h)], 4)
+    sc.s(arc(0, -h, w * .3, w * .3, 180, 360, 10), 4)
+    sc.fill(circle(0, -w * .6, w * .5, 20), RED, 230)
+    top = -w * 1.1 - (h - w * 1.1) * nivel
+    sc.fill(rect(-w * .15, top, w * .3, -w * 1.1 - top + 4), RED, 230)
+    for k in range(5):
+        y = -w * 1.4 - k * (h - w * 1.6) / 5
+        sc.s([(w * .3, y), (w * .55, y)], 2)
+
+def telefone_antigo(sc, s=1.0):
+    sc.s(rect(-60 * s, -120 * s, 120 * s, 120 * s), 4)
+    sc.s(circle(0, -60 * s, 30 * s, 20), 3)
+    sc.s(bez((-90 * s, -150 * s), (-60 * s, -190 * s), (60 * s, -190 * s), (90 * s, -150 * s), 16), 7)
+    sc.s([(60 * s, -60 * s), (110 * s, -40 * s), (100 * s, 0)], 3)
+
+def dinamite(sc, s=1.0):
+    for k in range(3):
+        x = (k - 1) * 34 * s
+        sc.s(rect(x - 15 * s, -150 * s, 30 * s, 150 * s), 4, RED); sc.fill(rect(x - 15 * s, -150 * s, 30 * s, 150 * s), RED, 170)
+    sc.s([(-60 * s, -90 * s), (60 * s, -90 * s)], 4)
+    sc.s(bez((0, -150 * s), (10 * s, -190 * s), (40 * s, -180 * s), (50 * s, -215 * s), 10), 3)
+
+def balanca(sc, w=300):
+    sc.s([(0, 0), (0, -w)], 5); sc.s([(-w * .3, 0), (w * .3, 0)], 6)
+    sc.s([(-w * .5, -w * .85), (w * .5, -w * .95)], 5); sc.s(circle(0, -w * .9, 10, 10), 4)
+    for x, y in ((-w * .5, -w * .85), (w * .5, -w * .95)):
+        sc.s([(x, y), (x - w * .12, y + w * .3)], 2); sc.s([(x, y), (x + w * .12, y + w * .3)], 2)
+        sc.s(arc(x, y + w * .3, w * .14, w * .05, 0, 180, 12) + [(x - w * .14, y + w * .3)], 4)
+
+def martelo_juiz(sc, s=1.0):
+    sc.s([(-80 * s, -10 * s), (60 * s, -110 * s)], 7)
+    sc.s([(30 * s, -150 * s), (110 * s, -60 * s)], 2)
+    sc.s(rect(-10 * s, -6 * s, 140 * s, 24 * s), 4)
+
+def garrafa(sc, h=220, x_vermelho=False):
+    w = h * .3
+    p = [(-w / 2, 0), (-w / 2, -h * .55)] + bez((-w / 2, -h * .55), (-w / 2, -h * .7), (-w * .18, -h * .72), (-w * .18, -h * .8), 8) + [(-w * .18, -h), (w * .18, -h), (w * .18, -h * .8)] + bez((w * .18, -h * .8), (w * .18, -h * .72), (w / 2, -h * .7), (w / 2, -h * .55), 8) + [(w / 2, 0), (-w / 2, 0)]
+    sc.s(p, 4); sc.s(rect(-w * .4, -h * .45, w * .8, h * .22), 2)
+    if x_vermelho:
+        sc.s([(-w, -h * 1.05), (w, h * .05)], 7, RED); sc.s([(w, -h * 1.05), (-w, h * .05)], 7, RED)
+
+def placa(sc, w=220, h=130):
+    sc.s([(0, 0), (0, -h * .9)], 5); sc.s(rect(-w / 2, -h * .9 - h, w, h), 4)
+    for k in range(3):
+        y = -h * 1.6 + k * h * .25
+        sc.s([(-w * .38, y), (w * .38 - (40 if k == 2 else 0), y)], 2)
+
+def campo_beisebol(sc, w=500):
+    sc.s([(0, 0), (-w / 2, -w * .35), (0, -w * .7), (w / 2, -w * .35), (0, 0)], 4)
+    sc.s(arc(0, -w * .3, w * .85, w * .65, 205, 335, 30), 3)
+    for x, y in ((0, 0), (-w / 2, -w * .35), (0, -w * .7), (w / 2, -w * .35)):
+        sc.s(rect(x - 10, y - 10, 20, 20), 3)
+
+def calendario(sc, w=240, texto='4 MESES'):
+    h = w * 1.05
+    sc.s(rect(-w / 2, -h, w, h), 4); sc.s(rect(-w / 2, -h, w, h * .25), 4)
+    sc.fill(rect(-w / 2, -h, w, h * .25), RED, 200)
+    for x in (-w * .25, w * .25):
+        sc.s([(x, -h - 20), (x, -h + 15)], 5)
+    sc.text(texto, 'mao', int(w * .2), (0, -h * .45))
+
+def pa(sc, h=260):
+    sc.s([(0, -h), (0, -h * .3)], 5); sc.s([(-20, -h), (20, -h)], 5)
+    p = [(-h * .14, -h * .3), (h * .14, -h * .3), (h * .12, -h * .05), (0, 0), (-h * .12, -h * .05), (-h * .14, -h * .3)]
+    sc.s(p, 4)
+
+def trem_elevado(sc, w=900, h=280, torto=False):
+    """Trilho elevado sobre colunas (origem = esquerda, no chão)."""
+    top = -h
+    if torto:
+        sc.s([(0, top), (w * .45, top), (w * .55, top + h * .35), (w, top + h * .1)], 6)
+        sc.s([(0, top + 30), (w * .45, top + 30), (w * .55, top + h * .35 + 30), (w, top + h * .1 + 30)], 4)
+    else:
+        sc.s([(0, top), (w, top)], 6); sc.s([(0, top + 30), (w, top + 30)], 4)
+    for k in range(5):
+        x = w * (0.08 + k * 0.21)
+        lean = (40 if torto and k == 2 else 0)
+        sc.s([(x, top + 30 + (h * .3 if torto and 2 <= k <= 3 else 0)), (x + lean, 0)], 5)
+        sc.s([(x - 25, top + 30 + (h * .3 if torto and 2 <= k <= 3 else 0)), (x, top + 75 + (h * .3 if torto and 2 <= k <= 3 else 0))], 2)
+
+def caminhao(sc, w=300, inclinado=0):
+    h = w * .4
+    a = math.radians(inclinado)
+    R = lambda x, y: (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
+    for poly in ([(-w / 2, -h * .3), (w * .15, -h * .3), (w * .15, -h), (-w / 2, -h), (-w / 2, -h * .3)],
+                 [(w * .15, -h * .3), (w / 2, -h * .3), (w / 2, -h * .7), (w * .35, -h * .9), (w * .15, -h * .9)]):
+        sc.s([R(x, y) for x, y in poly], 4)
+    for x in (-w * .3, w * .3):
+        cx, cy = R(x, -h * .15)
+        sc.s(circle(cx, cy, h * .17, 16), 4)
+
+def barco_bombeiro(sc, w=360):
+    h = w * .2
+    sc.s([(-w / 2, -h), (-w * .4, 0), (w * .4, 0), (w / 2, -h), (-w / 2, -h)], 5)
+    sc.s(rect(-w * .25, -h * 2.2, w * .35, h * 1.2), 4)
+    sc.s([(w * .2, -h), (w * .2, -h * 2.4), (w * .4, -h * 2.8)], 5, RED)
+    for k in range(4):
+        sc.s(bez((w * .4, -h * 2.8), (w * .6 + k * 20, -h * 4), (w * .85 + k * 30, -h * 3), (w + k * 40, -h * 1.6), 14), 2)
+
+def tanque_aberto(sc, w=420, h=520):
+    """Tanque estourado: chapas abertas para os lados (origem = base central)."""
+    for s_ in (-1, 1):
+        sc.s([(s_ * w * .5, 0), (s_ * w * .55, -h * .55), (s_ * w * .8, -h * .9), (s_ * w * .95, -h * .7)], 5)
+        sc.s([(s_ * w * .2, 0), (s_ * w * .12, -h * .4), (s_ * w * .3, -h * .75)], 4)
+    sc.s(arc(0, 0, w * .5, w * .1, 0, 180, 30), 4)
+    for k in range(6):
+        a = math.radians(-160 + k * 28)
+        sc.s([(math.cos(a) * w * .7, -h * .5 + math.sin(a) * h * .6), (math.cos(a) * w * .9, -h * .5 + math.sin(a) * h * .75)], 3)
+
+def tanque_pintado(sc, w=300, h=460):
+    """Tanque com tinta marrom (para esconder vazamentos)."""
+    tanque_cilindro(sc, w, h)
+    sc.fill([(-w / 2, -h), (w / 2, -h), (w / 2, 0), (-w / 2, 0)], GOO, 150)
+
+def ponte_suspensa(sc, w=1200, h=360):
+    """Ponte pênsil (origem = extremidade esquerda, no nível da água)."""
+    deck = -h * .35
+    sc.s([(0, deck), (w, deck)], 6); sc.s([(0, deck + 18), (w, deck + 18)], 3)
+    for x in (w * .25, w * .75):
+        sc.s(rect(x - 18, -h, 36, h), 4)
+        sc.s([(x - 18, -h * .75), (x + 18, -h * .75)], 3)
+    cable = bez((0, deck), (w * .12, -h * .6), (w * .2, -h * .95), (w * .25, -h), 12) + bez((w * .25, -h), (w * .42, -h * .3), (w * .58, -h * .3), (w * .75, -h), 20) + bez((w * .75, -h), (w * .8, -h * .95), (w * .88, -h * .6), (w, deck), 12)
+    sc.s(cable, 3)
+    for k in range(1, 24):
+        x = w * k / 24
+        sc.s([(x, deck), (x, deck - 30 - 80 * abs(math.sin(k / 24 * math.pi * 2)))], 1)
+
+def nota_dinheiro(sc, w=340, texto='50 CENTS'):
+    h = w * .45
+    sc.s(rect(-w / 2, -h, w, h), 4); sc.s(rect(-w / 2 + 14, -h + 14, w - 28, h - 28), 2)
+    sc.s(circle(0, -h / 2, h * .26, 20), 3)
+    sc.text('NORTON I', 'mao', int(h * .16), (0, -h * .82))
+    sc.text(texto, 'mao', int(h * .17), (0, -h * .16), RED)

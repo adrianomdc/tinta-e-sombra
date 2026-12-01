@@ -23,7 +23,7 @@ if '--amostra' in sys.argv:
     os.makedirs(work, exist_ok=True)
     _, lens = tts.narrate([s.narr for s in scenes], work)
     for s, L in zip(scenes, lens): s.dur = max(s.min_dur, L + s.pad)
-    engine.render_scenes(scenes, fmt, work, sample={i: [int(s.dur * 30) - 1] for i, s in enumerate(scenes)})
+    engine.render_scenes(scenes, fmt, work, sample={i: [int(max(0.5, s.dur - 1.2) * 30)] for i, s in enumerate(scenes)})
     print('amostras em', work)
 else:
     out = engine.build_video(scenes, fmt, os.path.join('out', nome + '.mp4'), work)
@@ -34,6 +34,17 @@ else:
                         '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', tmp], check=True)
         os.replace(tmp, out)
     print('vídeo:', out, f'{os.path.getsize(out) / 1e6:.1f} MB')
+    # capítulos: marque a cena que abre cada capítulo com sc.capitulo = 'Título'
+    t, caps = 0.0, []
+    for s in scenes:
+        if getattr(s, 'capitulo', None):
+            caps.append(f"{int(t // 60):02d}:{int(t % 60):02d} {s.capitulo}")
+        t += s.dur
+    if caps:
+        if not caps[0].startswith('00:00'):
+            caps.insert(0, '00:00 Introdução')
+        open(os.path.join('out', nome + '_capitulos.txt'), 'w').write('\n'.join(caps) + '\n')
+        print('capítulos:', ' | '.join(caps))
     if getattr(mod, 'THUMB', None):
         t = mod.THUMB
         print('thumb:', engine.build_thumbnail(t['cena'](), t['palavras'], t.get('vermelha'), os.path.join('out', nome + '_thumb.jpg')))

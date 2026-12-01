@@ -18,18 +18,18 @@ FONTS = os.path.join(CACHE, 'fonts')
 
 INK = (26, 26, 26)
 RED = (139, 30, 30)
-PAPER = (232, 220, 196)
+PAPER = (244, 239, 228)   # papel creme claro (estilo doodle)
 GOO = (59, 34, 24)      # marrom escuro para manchas/fluidos
 SHADE = (59, 47, 47)    # marrom de sombra/vinheta
 FPS, SS = 30, 2
 
 FORMATS = {
-    'short': dict(W=1080, H=1920, cap_y=1300, cap_h=420, cap_size=70, cap_w=900, cap_lh=86),
-    'longo': dict(W=1920, H=1080, cap_y=850, cap_h=220, cap_size=54, cap_w=1600, cap_lh=66),
+    'short': dict(W=1080, H=1920, cap_y=1290, cap_h=440, cap_size=70, cap_w=920, cap_lh=80, en_size=44, en_lh=52),
+    'longo': dict(W=1920, H=1080, cap_y=848, cap_h=220, cap_size=52, cap_w=1640, cap_lh=58, en_size=36, en_lh=42),
 }
 
 def font(kind, size):
-    f = {'normal': 'fell.woff', 'italico': 'fell-i.woff', 'sc': 'fellsc.woff'}[kind]
+    f = {'normal': 'fell.woff', 'italico': 'fell-i.woff', 'sc': 'fellsc.woff', 'mao': 'mao.woff'}[kind]
     return ImageFont.truetype(os.path.join(FONTS, f), size)
 
 # ---------------- geometria ----------------
@@ -74,12 +74,13 @@ class Scene:
     """Uma cena = uma frase narrada + o que é desenhado durante ela.
 
     narr:    texto falado (números POR EXTENSO, para a voz não tropeçar)
-    caption: legenda (pode ter algarismos; *palavra* fica vermelha). None = usa narr.
+    caption: legenda em português (pode ter algarismos; *palavra* fica vermelha). None = usa narr.
+    en:      a mesma legenda em inglês (linha menor, abaixo). Obrigatória em todas as cenas com legenda.
     keep:    True continua o desenho da cena anterior em vez de limpar a página.
     hit:     True toca um impacto grave no início da cena.
     """
-    def __init__(self, narr, caption=None, keep=False, hit=False, min_dur=3.0, pad=1.0):
-        self.narr, self.caption, self.keep, self.hit = narr, caption, keep, hit
+    def __init__(self, narr, caption=None, en=None, keep=False, hit=False, min_dur=3.0, pad=1.0):
+        self.narr, self.caption, self.en, self.keep, self.hit = narr, caption, en, keep, hit
         self.min_dur, self.pad = min_dur, pad
         self.strokes, self.fills, self.texts = [], [], []
         self._t = [(0.0, 0.0, 1.0)]
@@ -128,41 +129,57 @@ def make_paper(W, H, seed=7):
     base += (n * 0.35 + rng.normal(0, 4, (H, W)).astype(np.float32))[..., None]
     yy, xx = np.mgrid[0:H, 0:W]
     d = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.6)) ** 2)
-    v = np.clip((d - 0.55) / 0.6, 0, 1) ** 1.6 * 0.6
+    v = np.clip((d - 0.6) / 0.6, 0, 1) ** 1.8 * 0.38
     base = base * (1 - v[..., None]) + np.array(SHADE, np.float32) * v[..., None]
     return Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert('RGBA')
 
-def caption_img(text, fmt):
-    F = FORMATS[fmt]
-    img = Image.new('RGBA', (F['W'], F['cap_h']), (0, 0, 0, 0))
-    if not text:
-        return img
-    d = ImageDraw.Draw(img)
-    fnt = font('normal', F['cap_size'])
-    words, red = [], False
-    for tok in text.split():
-        starts = tok.startswith('*')
-        r = red or starts
-        clean = tok.replace('*', '')
-        ends = tok.rstrip('.,;:!?…"»').endswith('*')
-        words.append((clean, r))
-        red = r and not ends
+def _wrap(d, words, fnt, maxw):
     lines, cur = [], []
     for w in words:
         test = ' '.join(x for x, _ in cur + [w])
-        if cur and d.textlength(test, font=fnt) > F['cap_w']:
+        if cur and d.textlength(test, font=fnt) > maxw:
             lines.append(cur); cur = [w]
         else:
             cur.append(w)
     if cur:
         lines.append(cur)
-    lh = F['cap_lh']
-    y0 = (F['cap_h'] - lh * len(lines)) // 2
-    for li, ln in enumerate(lines):
-        x = (F['W'] - d.textlength(' '.join(w for w, _ in ln), font=fnt)) / 2
+    return lines
+
+def _parse(text):
+    words, red = [], False
+    for tok in text.split():
+        starts = tok.startswith('*')
+        r = red or starts
+        clean = tok.replace('*', '')
+        ends = tok.rstrip('.,;:!?…"»)').endswith('*')
+        words.append((clean, r))
+        red = r and not ends
+    return words
+
+def caption_img(text, fmt, en=None):
+    """Legenda bilíngue: português grande (com *destaques* em vermelho) e inglês menor, abaixo."""
+    F = FORMATS[fmt]
+    img = Image.new('RGBA', (F['W'], F['cap_h']), (0, 0, 0, 0))
+    if not text:
+        return img
+    d = ImageDraw.Draw(img)
+    fpt, fen = font('mao', F['cap_size']), font('mao', F['en_size'])
+    pt_lines = _wrap(d, _parse(text), fpt, F['cap_w'])
+    en_lines = _wrap(d, [(w.replace('*', ''), False) for w in (en or '').split()], fen, F['cap_w']) if en else []
+    gap = 10 if en_lines else 0
+    total = F['cap_lh'] * len(pt_lines) + gap + F['en_lh'] * len(en_lines)
+    y = max(0, (F['cap_h'] - total) // 2)
+    for ln in pt_lines:
+        x = (F['W'] - d.textlength(' '.join(w for w, _ in ln), font=fpt)) / 2
         for w, r in ln:
-            d.text((x, y0 + li * lh), w, font=fnt, fill=(RED if r else INK) + (255,))
-            x += d.textlength(w + ' ', font=fnt)
+            d.text((x, y), w, font=fpt, fill=(RED if r else INK) + (255,))
+            x += d.textlength(w + ' ', font=fpt)
+        y += F['cap_lh']
+    y += gap
+    for ln in en_lines:
+        t = ' '.join(w for w, _ in ln)
+        d.text(((F['W'] - d.textlength(t, font=fen)) / 2, y), t, font=fen, fill=(95, 85, 80, 255))
+        y += F['en_lh']
     return img
 
 def nib_cursor(frame, x, y):
@@ -209,7 +226,7 @@ def render_scenes(scenes, fmt, workdir, sample=None):
             im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
             ImageDraw.Draw(im).text(pos, txt, font=font(kind, size), fill=color + (255,), anchor=anchor)
             text_items.append([im, idx, None])
-        cap = caption_img(sc.caption if sc.caption is not None else sc.narr, fmt)
+        cap = caption_img(sc.caption if sc.caption is not None else sc.narr, fmt, sc.en)
         nframes = int(round(sc.dur * FPS))
         dr = ImageDraw.Draw(ink)
         want_frames = None if sample is None else set(sample.get(si, []))
@@ -382,13 +399,13 @@ def build_thumbnail(scene, words, red_word, out_png):
     img.alpha_composite(fl); img.alpha_composite(ink.resize((W, H), Image.BILINEAR))
     img = img.crop((0, 0, 1920, 1080))
     dr = ImageDraw.Draw(img)
-    dr.rectangle((1180, 0, 1920, 1080), fill=PAPER + (235,))
+    dr.rectangle((1180, 0, 1920, 1080), fill=PAPER + (240,))
     y = 540 - 95 * len(words)
     for w in words:
         size = 170
-        f = font('sc', size)
+        f = font('mao', size)
         while dr.textlength(w.upper(), font=f) > 680 and size > 80:
-            size -= 10; f = font('sc', size)
+            size -= 10; f = font('mao', size)
         dr.text((1550, y + 95), w.upper(), font=f, fill=(RED if w == red_word else INK) + (255,), anchor='mm')
         y += 190
     img.convert('RGB').resize((1280, 720), Image.LANCZOS).save(out_png, quality=92)
