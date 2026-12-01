@@ -13,7 +13,7 @@ bash setup.sh            # bibliotecas, fontes (npm) e modelo de voz (GitHub rel
 ```
 
 ## Escrever um vídeo
-Um arquivo por vídeo em `videos/AAAA-MM-DD_{curto|longo}_slug.py`, no modelo de `videos/2026-12-07_curto_onda-de-melaco.py`:
+Um arquivo por vídeo em `videos/AAAA-MM-DD_{curto|longo}_slug.py`, no modelo de `videos/2026-12-01_curto_onda-de-melaco.py`:
 - `FORMATO = 'short'` (1080x1920) ou `'longo'` (1920x1080).
 - `YOUTUBE = dict(titulo=..., descricao=..., tags=[...])` — título até 100 caracteres (Shorts terminam com `#shorts`); descrição com resumo, capítulos (longos: `00:00 Introdução`...), fontes e 3 hashtags.
 - `cenas()` devolve uma lista de `Scene(narr, caption, keep=False, hit=False)`:
@@ -21,7 +21,7 @@ Um arquivo por vídeo em `videos/AAAA-MM-DD_{curto|longo}_slug.py`, no modelo de
   - `caption`: legenda com algarismos; `*palavra*` fica em vermelho (1–2 destaques por cena). `''` = sem legenda.
   - `keep=True` continua o desenho anterior; `hit=True` toca impacto grave (use em viradas, no máximo 3 por vídeo).
   - Desenho: `sc.s(pontos, espessura, cor)`, `sc.fill(poligono, cor, alpha)`, `sc.text(txt, 'sc'|'normal'|'italico', tamanho, (x, y), cor)`; posicione blocos com `with sc.at(x, y, escala): desenhos.navio(sc)`.
-  - Biblioteca em `tinta/desenhos.py` (pessoa, soldado, casa, prédio, igreja, castelo, coroa, pirâmide, templo, árvore, montanhas, sol, lua, nuvem, onda, navio, água, tanque_cilindro, carroça, canhão, espada, escudo, pergaminho, livro, ampulheta, bússola, globo, mapa_moldura, costa, seta, régua, vela, túmulo, relógio, avião, tanque_guerra, multidão, chão). Crie desenhos novos à mão quando o tema pedir; se servirem para outros vídeos, acrescente à biblioteca.
+  - Biblioteca em `tinta/desenhos.py` (pessoa, soldado, casa, prédio, igreja, castelo, coroa, pirâmide, templo, árvore, montanhas, sol, lua, nuvem, onda, navio, água, tanque_cilindro, carroça, canhão, espada, escudo, pergaminho, livro, ampulheta, bússola, globo, mapa_moldura, costa, seta, régua, vela, túmulo, relógio, avião, tanque_guerra, multidão, chão, chamas, fumaça, balde, jornal, cartola, pedra_inscrita, muralha, cápsula, terra_arco). Crie desenhos novos à mão quando o tema pedir; se servirem para outros vídeos, acrescente à biblioteca.
   - Áreas: short → desenho em x 80..1000, y 260..1200 (legenda abaixo de 1300). Longo → desenho em x 160..1760, y 70..820 (legenda abaixo de 850).
   - Última cena: `cena_final(FORMATO)`.
 - Longos também têm `THUMB = dict(palavras=[até 3], vermelha='uma delas', cena=lambda: Scene(...))`, com o desenho em coordenadas 1920x1080 e à esquerda de x=1150.
@@ -41,7 +41,7 @@ mkdir /tmp/midia && cd /tmp/midia && git init -q -b midia-AAAA-MM-DD
 git remote add origin https://github.com/adrianomdc/tinta-e-sombra
 cp <repo>/out/*.mp4 <repo>/out/*_thumb.jpg . && git add -A && git commit -m "Mídia da semana AAAA-MM-DD" && git push origin midia-AAAA-MM-DD
 ```
-(AAAA-MM-DD = segunda-feira da semana.) Link público de cada arquivo:
+(AAAA-MM-DD = segunda-feira da semana. Se o branch já existir, clone-o com `git clone -b midia-AAAA-MM-DD --depth 1 ...`, acrescente os arquivos e dê push normal.) Link público de cada arquivo:
 `https://raw.githubusercontent.com/adrianomdc/tinta-e-sombra/midia-AAAA-MM-DD/<arquivo>` — confira com `curl -sI` (HTTP 200).
 Arquivos precisam ter menos de 95 MB (o build.py já recomprime acima disso).
 

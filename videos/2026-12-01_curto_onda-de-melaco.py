@@ -1,4 +1,4 @@
-"""Curto — A onda de melaço de Boston (1919). Publicação: 07/12/2026 12:00."""
+"""Curto — A onda de melaço de Boston (1919). Publicação: 01/12/2026 12:00 (estreia do canal)."""
 import math
 from tinta import Scene, RED, GOO, PAPER, bez, arc, circle, rect, wavy, desenhos as d, cena_final
 

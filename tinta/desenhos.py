@@ -271,3 +271,94 @@ def penapena_logo(sc, s=1.0):
     sc.s([(0, -230), (0, -15)], 5, PAPER)
     drop = bez((0, 40), (-25, 75), (-35, 95), (-25, 115), 12) + bez((-25, 115), (-12, 135), (12, 135), (25, 115), 12) + bez((25, 115), (35, 95), (25, 75), (0, 40), 12)
     sc.s(drop, 4, RED); sc.fill(drop, RED, 255)
+
+def chamas(sc, w=300, h=260, preencher=True):
+    """Labaredas (origem = base central)."""
+    n = 4
+    pts = [(-w / 2, 0)]
+    for k in range(n):
+        x0 = -w / 2 + k * w / n
+        top = -h * (0.65 + 0.35 * ((k * 7) % 3) / 2)
+        pts += bez((x0, 0 if k == 0 else -h * .25), (x0 + w / n * .1, top * .7), (x0 + w / n * .7, top * 1.05), (x0 + w / n * .5, top), 10)[1:]
+        pts += bez((x0 + w / n * .5, top), (x0 + w / n * .7, top * .6), (x0 + w / n * .9, -h * .3), (x0 + w / n, -h * .25 if k < n - 1 else 0), 10)[1:]
+    sc.s(pts + [(-w / 2, 0)], 4, RED)
+    if preencher:
+        sc.fill(pts, RED, 120)
+
+def fumaca(sc, h=300):
+    for k in range(3):
+        x = k * 30 - 30
+        sc.s([(x + 22 * math.sin(y / 40 + k), y) for y in range(0, -h, -8)], 3)
+
+def balde(sc, w=160):
+    h = w * 1.0
+    sc.s([(-w / 2, -h), (-w * .38, 0), (w * .38, 0), (w / 2, -h)], 5)
+    sc.s(arc(0, -h, w / 2, w * .12, 0, 360, 40), 4)
+    for y in (-h * .3, -h * .7):
+        sc.s(arc(0, y, w * (.38 + .12 * (-y / h)), w * .1, 10, 170, 24), 3)
+    for x in (-w * .15, w * .15):
+        sc.s([(x, -h + 5), (x * .85, -8)], 2)
+    sc.s(arc(0, -h, w * .55, w * .55, 180, 360, 30), 3)
+
+def jornal(sc, w=300, h=380, manchete='EXTRA'):
+    sc.s(rect(-w / 2, -h, w, h), 4)
+    sc.s([(-w / 2 + 15, -h + 70), (w / 2 - 15, -h + 70)], 3)
+    sc.text(manchete, 'sc', int(w * .17), (0, -h + 42))
+    for k in range(8):
+        y = -h + 100 + k * 30
+        sc.s([(-w / 2 + 20, y), (-6, y)], 2); sc.s([(6, y), (w / 2 - 20, y)], 2)
+
+def cartola(sc, w=120):
+    sc.s([(-w * .7, 0), (w * .7, 0)], 5)
+    sc.s([(-w * .45, 0), (-w * .42, -w * .9), (w * .42, -w * .9), (w * .45, 0)], 4)
+    sc.s([(-w * .44, -w * .18), (w * .44, -w * .18)], 4, RED)
+
+def pedra_inscrita(sc, w=420, h=560):
+    """Estela quebrada com três faixas de escrita (hieróglifos, demótico, grego); origem = base central."""
+    p = [(-w / 2, 0), (-w / 2, -h * .78), (-w * .3, -h * .9), (-w * .05, -h), (w * .2, -h * .93), (w / 2, -h * .8), (w / 2, 0), (-w / 2, 0)]
+    sc.s(p, 6); sc.fill(p, (80, 72, 66), 110)
+    top, mid, low = -h * .74, -h * .48, -h * .22
+    for y in (mid + h * .06, low + h * .06):
+        sc.s([(-w / 2 + 10, y), (w / 2 - 10, y)], 2)
+    for r in range(3):
+        y = top + r * 34
+        for k in range(7):
+            x = -w / 2 + 40 + k * (w - 80) / 6
+            g = (r + k) % 4
+            if g == 0: sc.s(circle(x, y, 9, 12), 2)
+            elif g == 1: sc.s([(x - 9, y + 9), (x, y - 9), (x + 9, y + 9)], 2)
+            elif g == 2: sc.s(bez((x - 10, y), (x - 4, y - 14), (x + 4, y + 14), (x + 10, y), 8), 2)
+            else: sc.s([(x, y - 10), (x, y + 10)], 2); sc.s([(x - 7, y - 4), (x + 7, y - 4)], 2)
+    for r in range(4):
+        sc.s(wavy(-w / 2 + 30, w / 2 - 30, mid + 20 + r * 26, 4, 14), 2)
+    for r in range(4):
+        y = low + 25 + r * 26
+        for k in range(14):
+            x = -w / 2 + 34 + k * (w - 68) / 13
+            sc.s([(x - 6, y + 7), (x, y - 7), (x + 6, y + 7)] if k % 3 == 0 else ([(x - 6, y - 7), (x + 6, y - 7), (x, y + 7)] if k % 3 == 1 else [(x, y - 7), (x, y + 7)]), 2)
+
+def muralha(sc, w=900, amp=120):
+    """Muralha serpenteando sobre morros, com torres (origem = esquerda, na base)."""
+    pts = [(x, -amp * (0.5 + 0.5 * math.sin(x / w * 7.5))) for x in range(0, int(w) + 1, 10)]
+    sc.s([(x, y + 40) for x, y in pts], 3)
+    sc.s(pts, 5)
+    for k in range(0, len(pts) - 2, 3):
+        x, y = pts[k]
+        sc.s([(x, y), (x, y - 14), (x + 12, y - 14), (x + 12, y)], 2)
+    for k in (8, 40, 72):
+        if k < len(pts):
+            x, y = pts[k]
+            sc.s(rect(x - 22, y - 70, 44, 70), 4)
+            sc.s([(x - 22, y - 70), (x, y - 100), (x + 22, y - 70)], 4)
+
+def capsula(sc, w=200):
+    """Cápsula espacial simples com janela."""
+    sc.s([(-w * .5, 0), (-w * .25, -w * .9), (w * .25, -w * .9), (w * .5, 0), (-w * .5, 0)], 5)
+    sc.s(circle(0, -w * .45, w * .14, 24), 4)
+    sc.s([(-w * .25, -w * .9), (-w * .1, -w * 1.05), (w * .1, -w * 1.05), (w * .25, -w * .9)], 4)
+    sc.s([(-w * .45, 0), (-w * .55, w * .2), (w * .55, w * .2), (w * .45, 0)], 4)
+
+def terra_arco(sc, w=1000, h=220):
+    """Curvatura da Terra vista da órbita (origem = centro do arco)."""
+    sc.s(arc(0, h * 3.5, w * .75, h * 4, 200, 340, 60), 5)
+    sc.s(arc(0, h * 3.5 + 18, w * .75, h * 4, 205, 335, 60), 2)
