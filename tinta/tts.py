@@ -1,5 +1,5 @@
 """Narração com Kokoro (código aberto, Apache 2.0), voz pm_alex, português do Brasil."""
-import os
+import os, hashlib
 from .engine import CACHE
 
 MODEL = os.path.join(CACHE, 'kokoro-v1.0.onnx')
@@ -18,7 +18,8 @@ def narrate(texts, workdir):
     import soundfile as sf
     wavs, lens = [], []
     for i, t in enumerate(texts):
-        path = os.path.join(workdir, f'narr{i:03d}.wav')
+        # o nome inclui o hash do texto: editar a narração de uma cena gera o áudio de novo
+        path = os.path.join(workdir, f'narr{i:03d}_{hashlib.md5((VOICE + str(SPEED) + t).encode()).hexdigest()[:8]}.wav')
         if not os.path.exists(path):
             a, sr = _kokoro().create(t, voice=VOICE, speed=SPEED, lang='pt-br')
             sf.write(path, a, sr)

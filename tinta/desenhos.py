@@ -505,9 +505,112 @@ def ponte_suspensa(sc, w=1200, h=360):
         x = w * k / 24
         sc.s([(x, deck), (x, deck - 30 - 80 * abs(math.sin(k / 24 * math.pi * 2)))], 1)
 
-def nota_dinheiro(sc, w=340, texto='50 CENTS'):
+def nota_dinheiro(sc, w=340, texto='50 CENTS', topo='NORTON I'):
     h = w * .45
     sc.s(rect(-w / 2, -h, w, h), 4); sc.s(rect(-w / 2 + 14, -h + 14, w - 28, h - 28), 2)
     sc.s(circle(0, -h / 2, h * .26, 20), 3)
-    sc.text('NORTON I', 'mao', int(h * .16), (0, -h * .82))
+    sc.text(topo, 'mao', int(h * .16), (0, -h * .82))
     sc.text(texto, 'mao', int(h * .17), (0, -h * .16), RED)
+
+def emu(sc, h=300, flip=False, olhar='normal', correndo=False):
+    """Emu (ave australiana) com os pés em (0, 0). olhar: 'normal' | 'bravo' | 'debochado'. flip = olha para a esquerda."""
+    f = -1 if flip else 1
+    P = lambda x, y: (f * x, y)
+    corpo = [P(*p) for p in arc(-h * .05, -h * .55, h * .3, h * .17, 0, 360, 40)]
+    sc.fill(corpo, (70, 55, 48), 210); sc.s(corpo, 4)
+    for k in range(7):  # penas desgrenhadas
+        x = -h * .28 + k * h * .07
+        sc.s([P(x, -h * .45), P(x - h * .03, -h * .36)], 3)
+    sc.s([P(*p) for p in bez((h * .17, -h * .62), (h * .24, -h * .75), (h * .16, -h * .85), (h * .22, -h * .96), 14)], 5)
+    hx, hy, r = h * .23, -h * .98, h * .055
+    sc.fill([P(*p) for p in circle(hx, hy, r, 20)], PAPER, 255); sc.s([P(*p) for p in circle(hx, hy, r, 20)], 4)
+    sc.s([P(hx + r * .8, hy - r * .1), P(hx + r * 2.6, hy + r * .25), P(hx + r * .8, hy + r * .5)], 4)
+    ex, ey = hx + r * .25, hy - r * .15
+    sc.s([P(*p) for p in circle(ex, ey, r * .38, 10)], 3); sc.fill([P(*p) for p in circle(ex + r * .1, ey, r * .17, 8)], INK, 255)
+    if olhar == 'bravo':
+        sc.s([P(ex - r * .6, ey - r * .75), P(ex + r * .6, ey - r * .35)], 4)
+    elif olhar == 'debochado':
+        sc.s([P(ex - r * .5, ey - r * .25), P(ex + r * .5, ey - r * .25)], 4)
+    if correndo:
+        sc.s([P(-h * .05, -h * .42), P(-h * .2, -h * .2), P(-h * .32, -h * .1)], 4)
+        sc.s([P(h * .05, -h * .42), P(h * .12, -h * .2), P(h * .06, 0), P(h * .14, 0)], 4)
+        for k in range(3):
+            sc.s([P(-h * .42 - k * 12, -h * .6 + k * h * .1), P(-h * .65 - k * 12, -h * .6 + k * h * .1)], 3)
+    else:
+        for s_ in (-1, 1):
+            sc.s([P(s_ * h * .06, -h * .42), P(s_ * h * .08 - h * .03, -h * .2), P(s_ * h * .06, 0)], 4)
+            sc.s([P(s_ * h * .06, 0), P(s_ * h * .06 + h * .07, 0)], 3)
+
+def metralhadora(sc, w=320):
+    """Metralhadora Lewis num bipé (origem = chão, no centro)."""
+    y = -w * .32
+    sc.s(rect(-w * .3, y - w * .06, w * .62, w * .12), 4)          # cano com radiador
+    for k in range(6):
+        sc.s([(-w * .25 + k * w * .1, y - w * .06), (-w * .25 + k * w * .1, y + w * .06)], 2)
+    sc.s([(w * .32, y), (w * .5, y)], 5)
+    sc.s(arc(-w * .05, y - w * .09, w * .16, w * .04, 0, 360, 24), 4)   # carregador de prato
+    sc.s([(-w * .3, y), (-w * .5, y + w * .08), (-w * .5, y - w * .02), (-w * .3, y - w * .04)], 4)   # coronha
+    sc.s([(w * .2, y + w * .06), (w * .08, 0)], 4); sc.s([(w * .2, y + w * .06), (w * .32, 0)], 4)
+
+def satelite(sc, w=300):
+    """Satélite com painéis solares (origem = centro)."""
+    sc.s(rect(-w * .12, -w * .12, w * .24, w * .24), 4)
+    for s_ in (-1, 1):
+        x0 = s_ * w * .14
+        x1 = s_ * w * .5
+        sc.s([(x0, 0), (s_ * w * .2, 0)], 3)
+        sc.s(rect(min(s_ * w * .2, x1), -w * .09, abs(x1 - s_ * w * .2), w * .18), 3)
+        for k in range(1, 4):
+            xx = s_ * w * .2 + (x1 - s_ * w * .2) * k / 4
+            sc.s([(xx, -w * .09), (xx, w * .09)], 1)
+    sc.s([(0, w * .12), (0, w * .22)], 3); sc.s(arc(0, w * .25, w * .07, w * .03, 0, 180, 10), 3)
+
+def missil(sc, h=300, cor=INK):
+    """Míssil em pé (origem = base)."""
+    w = h * .12
+    sc.s([(-w / 2, 0), (-w / 2, -h * .75), (0, -h), (w / 2, -h * .75), (w / 2, 0), (-w / 2, 0)], 4, cor)
+    for s_ in (-1, 1):
+        sc.s([(s_ * w / 2, -h * .2), (s_ * w * 1.2, 0), (s_ * w / 2, 0)], 4, cor)
+
+def tela_radar(sc, w=420, pontos=(), texto=None):
+    """Monitor com radar circular; pontos = [(dx, dy) relativos ao centro] em vermelho. Origem = base."""
+    h = w * .8
+    sc.s(rect(-w / 2, -h, w, h), 5); sc.s(rect(-w / 2 + 16, -h + 16, w - 32, h - 32), 2)
+    cx, cy, r = 0, -h / 2, h * .36
+    for k in (1, .66, .33):
+        sc.s(circle(cx, cy, r * k, 36), 2)
+    sc.s([(cx - r, cy), (cx + r, cy)], 1); sc.s([(cx, cy - r), (cx, cy + r)], 1)
+    sc.s([(cx, cy), (cx + r * .7, cy - r * .7)], 3)
+    for dx, dy in pontos:
+        sc.s(circle(cx + dx * r, cy + dy * r, 9, 10), 4, RED); sc.fill(circle(cx + dx * r, cy + dy * r, 9, 10), RED, 255)
+    sc.s([(-w * .15, 0), (-w * .2, w * .08)], 4); sc.s([(w * .15, 0), (w * .2, w * .08)], 4)
+    if texto:
+        sc.text(texto, 'mao', int(w * .11), (0, -h - w * .09), RED)
+
+def poste_entalhado(sc, h=500, texto='CROATOAN', cor=RED):
+    """Poste de madeira com palavra entalhada na vertical (origem = base)."""
+    w = h * .16
+    sc.s([(-w / 2, 0), (-w / 2, -h), (w / 2, -h - 10), (w / 2, 0)], 5)
+    for s_ in (-1, 1):  # veios da madeira, só nas bordas
+        sc.s([(s_ * w * .38, -h * .15), (s_ * w * .36, -h * .55)], 1)
+    n = len(texto)
+    for i, ch in enumerate(texto):
+        sc.text(ch, 'mao', int(min(w * .8, h * .8 / n)), (0, -h * .9 + i * h * .82 / max(1, n - 1)), cor)
+
+def palicada(sc, w=600, h=260):
+    """Paliçada de troncos pontudos (origem = base central)."""
+    n = max(4, int(w / 45))
+    for k in range(n):
+        x = -w / 2 + k * w / (n - 1)
+        hh = h * (0.9 + 0.1 * math.sin(k * 2.1))
+        sc.s([(x - 18, 0), (x - 18, -hh), (x, -hh - 30), (x + 18, -hh), (x + 18, 0)], 4)
+    sc.s([(-w / 2, -h * .7), (w / 2, -h * .7)], 3)
+
+def australia(sc, w=600, cor=INK):
+    """Contorno simplificado da Austrália (origem = centro). Campion fica em (-w*.3, -w*.05)."""
+    k = w / 600
+    p = [(40, 170), (120, 110), (190, 120), (230, 60), (290, 80), (300, 40), (350, 30), (380, 90), (420, 30), (450, 10), (470, 90),
+         (520, 150), (560, 200), (590, 280), (570, 350), (530, 410), (470, 450), (420, 440), (380, 400), (330, 380), (300, 340),
+         (240, 330), (160, 360), (80, 380), (40, 350), (20, 280), (40, 170)]
+    sc.s([((x - 300) * k, (y - 240) * k) for x, y in p], 4, cor)
+    sc.s(circle((480 - 300) * k, (490 - 240) * k, 18 * k, 12), 3, cor)
