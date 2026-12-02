@@ -399,6 +399,8 @@ def build_thumbnail(scene, words, red_word, out_png):
     img.alpha_composite(fl); img.alpha_composite(ink.resize((W, H), Image.BILINEAR))
     img = img.crop((0, 0, 1920, 1080))
     dr = ImageDraw.Draw(img)
+    for txt, kind, size, pos, color, anchor, _ in scene.texts:  # textos da cena (ex.: CROATOAN no poste)
+        dr.text(pos, txt, font=font(kind, size), fill=color + (255,), anchor=anchor)
     dr.rectangle((1180, 0, 1920, 1080), fill=PAPER + (240,))
     y = 540 - 95 * len(words)
     for w in words:
