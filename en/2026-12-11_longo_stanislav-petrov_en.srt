@@ -1,0 +1,171 @@
+1
+00:00:00,550 --> 00:00:10,406
+This story was almost erased. September twenty-sixth, nineteen eighty-three, just after midnight. In a bunker near Moscow, a siren goes off.
+
+2
+00:00:12,010 --> 00:00:18,196
+On the screen, one word: launch. An American nuclear missile has supposedly just left the ground.
+
+3
+00:00:18,900 --> 00:00:25,449
+The man in front of the screen has only minutes to decide what to tell his superiors. And what if he's wrong?
+
+4
+00:00:26,280 --> 00:00:33,832
+This is the story of Stanislav Petrov. The man who may have prevented a nuclear war. And whom almost no one knows.
+
+5
+00:00:34,409 --> 00:00:42,516
+To understand the weight of that night, let's open the map of the Cold War. On one side, the United States. On the other, the Soviet Union.
+
+6
+00:00:43,219 --> 00:00:52,457
+Both sides had thousands of nuclear warheads. And lived by a terrifying logic: whoever struck first would get a devastating response.
+
+7
+00:00:53,560 --> 00:00:58,722
+So every minute of warning was worth gold. And every false alarm could be fatal.
+
+8
+00:00:59,660 --> 00:01:09,750
+And nineteen eighty-three was an especially tense year. Since nineteen eighty-one, the KGB had been looking for signs of a surprise attack by the West.
+
+9
+00:01:11,030 --> 00:01:21,483
+On September first, a Soviet fighter shot down a South Korean airliner, flight double-oh-seven. All two hundred sixty-nine people on board died.
+
+10
+00:01:22,930 --> 00:01:30,993
+The world reacted with fury. And Moscow felt surrounded. Less than four weeks later came the night of September twenty-sixth.
+
+11
+00:01:32,120 --> 00:01:40,802
+The bunker was called Serpukhov fifteen. From there, officers monitored a network of early-warning satellites called Oko, which means eye.
+
+12
+00:01:41,460 --> 00:01:47,561
+Oko's job: spot a missile's flash rising in the United States, and warn Moscow instantly.
+
+13
+00:01:48,130 --> 00:01:58,156
+That night, the officer on duty was Lieutenant Colonel Stanislav Petrov, forty-four. He wasn't even supposed to be there: he was covering a colleague's shift.
+
+14
+00:01:58,860 --> 00:02:03,318
+Petrov knew the system well. He knew it was new, and still full of problems.
+
+15
+00:02:04,980 --> 00:02:12,937
+Then the alarm sounds. The computer shows a launch from an American base. The confidence level, says the machine, is high.
+
+16
+00:02:14,110 --> 00:02:19,720
+And then, another alert. And another. Soon, the machine shows five missiles on their way.
+
+17
+00:02:20,780 --> 00:02:26,646
+If you're enjoying this story, subscribe to the channel and hit the bell. Now, let's continue.
+
+18
+00:02:27,750 --> 00:02:35,152
+Protocol said he had to inform his superiors. The report would quickly climb, all the way to the Soviet leaders.
+
+19
+00:02:35,830 --> 00:02:41,376
+And with a nuclear attack supposedly underway, the pressure to respond would be enormous.
+
+20
+00:02:42,380 --> 00:02:47,820
+Petrov had only minutes. He later said that, to him, the odds felt fifty-fifty.
+
+21
+00:02:48,820 --> 00:02:53,662
+He had to decide, alone, whom to trust: the machine, or his own reasoning.
+
+22
+00:02:54,600 --> 00:03:03,944
+First: if the United States wanted to attack, it wouldn't launch just five missiles. A first strike would come with hundreds, to destroy everything at once.
+
+23
+00:03:04,650 --> 00:03:09,620
+Second: the ground radars, which would see the missiles minutes later, confirmed nothing.
+
+24
+00:03:11,110 --> 00:03:14,139
+Third: the system was new. And new things fail.
+
+25
+00:03:15,570 --> 00:03:20,754
+There was no way to prove anything. There was only that phone. And Petrov made his decision.
+
+26
+00:03:21,390 --> 00:03:27,320
+He picked up the phone and reported to command that it was a false alarm. A system malfunction.
+
+27
+00:03:27,890 --> 00:03:33,628
+Then all he could do was wait. If he was wrong, the bombs would fall with no warning at all.
+
+28
+00:03:34,440 --> 00:03:38,706
+Every minute felt like an hour. The minutes passed. Nothing fell.
+
+29
+00:03:39,300 --> 00:03:40,366
+He was right.
+
+30
+00:03:42,300 --> 00:03:52,646
+Later, the cause came out: sunlight hitting very high clouds had fooled the satellites' sensors. The system mistook the reflection for the flash of a rocket.
+
+31
+00:03:54,220 --> 00:04:04,097
+Western researchers studied the case. Near the equinox, the satellite, the sun and a region of American missile bases lined up in a treacherous way.
+
+32
+00:04:05,780 --> 00:04:13,353
+And Petrov? No medal. At first he was praised. Then he was reprimanded for mistakes in his logbook that night.
+
+33
+00:04:13,970 --> 00:04:19,836
+Recognizing a hero would also mean admitting the system had failed. And no one wanted that.
+
+34
+00:04:21,110 --> 00:04:31,243
+The next year, he left the army. And the danger wasn't over: in November nineteen eighty-three, a NATO exercise made Moscow even more suspicious.
+
+35
+00:04:33,270 --> 00:04:41,974
+Petrov's story stayed secret for fifteen years. It only came out in nineteen ninety-eight, in the memoirs of a Soviet general.
+
+36
+00:04:43,360 --> 00:04:52,874
+Then came the honors: international awards, including the Dresden Peace Prize in twenty thirteen. And a documentary: The Man Who Saved the World.
+
+37
+00:04:53,600 --> 00:05:00,746
+But he refused to be called a hero. He said he was just in the right place, at the right time, doing his job.
+
+38
+00:05:01,430 --> 00:05:12,800
+Stanislav Petrov died in May twenty seventeen, at seventy-seven, near Moscow. The news only spread months later. Almost in silence, like everything about that night.
+
+39
+00:05:13,520 --> 00:05:19,450
+No one knows what would have happened if he had confirmed the alert. Maybe nothing. Maybe everything.
+
+40
+00:05:20,470 --> 00:05:31,819
+Today, more and more systems decide on their own, faster and faster. Petrov leaves us a question: when the machine says one thing and common sense says another, which do you listen to?
+
+41
+00:05:32,610 --> 00:05:39,479
+Sometimes, courage isn't acting. It's waiting. Petrov pressed no button. And that made all the difference.
+
+42
+00:05:40,310 --> 00:05:44,768
+On Monday, the fake army of inflatable tanks that helped fool Hitler.
+
+43
+00:05:46,259 --> 00:05:57,118
+History never forgets. But sometimes, it hides. If you liked this video, give it a like, share it with someone, and subscribe to Ink and Shadow. Until the next story.
