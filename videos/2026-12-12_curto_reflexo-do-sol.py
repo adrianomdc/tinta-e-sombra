@@ -22,11 +22,6 @@ def cenas():
         with s.at(300 + k * 120, G): d.missil(s, 300, RED)
     S.append(s)
 
-    s = Scene("Os satélites se chamavam Oko, que em russo quer dizer olho. A missão deles era ver o brilho de um foguete.",
-              "Os satélites *Oko* (\"olho\") procuravam o *brilho* de foguetes.", en="The Oko (\"eye\") satellites looked for rocket glow.")
-    with s.at(540, 480): d.satelite(s, 340)
-    s.s(arc(540, 820, 160, 80, 0, 360, 30), 5); s.s(circle(540, 820, 50, 20), 5, RED); s.fill(circle(540, 820, 30, 14), INK, 255)
-    S.append(s)
 
     s = Scene("Só que não havia foguete nenhum. Era a luz do sol, refletida em nuvens muito altas.",
               "Não era foguete. Era *luz do sol* em *nuvens altas*.", en="No rocket. It was sunlight on high clouds.", hit=True)

@@ -28,12 +28,6 @@ def cenas():
     mapa(s)
     S.append(s)
 
-    s = Scene("Em mil quinhentos e noventa, White voltou à colônia e não achou ninguém. Só a palavra CROATOAN num poste.",
-              "Em *1590*, a colônia estava vazia. Só *CROATOAN* num poste.", en="In 1590, the colony was empty. Just CROATOAN on a post.")
-    d.chao(s, 80, 1000, G)
-    with s.at(700, G): d.poste_entalhado(s, 720, 'CROATOAN')
-    with s.at(300, G): b.boneco(s, 420, 'triste', 'baixo', chapeu='cartola')
-    S.append(s)
 
     s = Scene("Em dois mil e doze, pesquisadores do Museu Britânico examinaram o mapa contra a luz. E notaram dois remendos de papel.",
               "Em *2012*, examinaram o mapa *contra a luz*: havia *remendos*.", en="In 2012, they held the map to the light: there were patches.")

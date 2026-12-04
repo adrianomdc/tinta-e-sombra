@@ -30,13 +30,9 @@ def cenas():
     with s.at(260, G): b.boneco(s, 400, 'triste', 'baixo', chapeu='cartola')
     S.append(s)
 
-    s = Scene("Por causa da guerra com a Espanha, ele só consegue voltar três anos depois.",
-              "Por causa da guerra com a Espanha, só volta *3 anos depois*.", en="Because of the war with Spain, he returns 3 years later.")
-    with s.at(540, G, 1.2): d.calendario(s, 360, '1587-1590')
-    S.append(s)
 
-    s = Scene("A vila está vazia. Nenhum corpo. Só uma palavra entalhada num poste: CROATOAN.",
-              "Vila vazia. Num poste: *CROATOAN*.", en="Empty village. On a post: CROATOAN.", hit=True)
+    s = Scene("Ele só consegue voltar três anos depois. A vila está vazia. Nenhum corpo. Só uma palavra entalhada num poste: CROATOAN.",
+              "*3 anos depois*: vila vazia. Num poste: *CROATOAN*.", en="3 years later: empty village. On a post: CROATOAN.", hit=True)
     d.chao(s, 80, 1000, G)
     with s.at(700, G): d.poste_entalhado(s, 760, 'CROATOAN')
     with s.at(300, G): b.boneco(s, 420, 'surpreso', 'apontar', chapeu='cartola')

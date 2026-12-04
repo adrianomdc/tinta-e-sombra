@@ -50,12 +50,6 @@ def cenas():
     with s.at(880, G - 60, .8): d.emu(s, 300, correndo=True)
     S.append(s)
 
-    s = Scene("Em menos de uma semana, o exército recuou. E as plantações continuaram sendo invadidas.",
-              "Em menos de uma semana, o exército *recuou*.", en="In under a week, the army withdrew.")
-    d.chao(s, 80, 1000, G)
-    with s.at(260, G): b.boneco(s, 400, 'chorando', 'correndo', chapeu='capacete', flip=True)
-    with s.at(740, G): d.emu(s, 520, olhar='debochado')
-    S.append(s)
 
     S.append(cena_final('short',
         gancho="Mas essa guerra ainda teve um segundo round. A história completa está no vídeo longo de hoje, às dezenove horas.",

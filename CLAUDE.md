@@ -41,7 +41,7 @@ Um arquivo por vídeo em `videos/AAAA-MM-DD_{curto|longo}_slug.py`. Modelos: `vi
   - Longos: `cta_meio('longo')` por volta de 1/3 do roteiro e `cena_final('longo')` no fim (bordão + curtir, compartilhar, inscrever).
   - Shorts: terminam com `cena_final('short', gancho=..., gancho_leg=..., gancho_en=...)`, com o gancho para o longo (ver agenda).
 - Longos também têm `THUMB = dict(palavras=[até 3], vermelha='uma delas', cena=função)`, com o desenho em coordenadas 1920x1080 à esquerda de x=1150 (um boneco expressivo ajuda muito).
-- Regras de conteúdo: fatos conferidos em 2+ fontes confiáveis (listadas na docstring e na descrição); lendas tratadas como lendas; **nada de violência gráfica** (sugerir com túmulo, vela, silhueta). Shorts: 5–6 cenas, ~90–110 palavras, **até 58 s**. Longos: 35–45 cenas, ~900–1.150 palavras (5–8 min), um "loop aberto" a cada 1–2 min.
+- Regras de conteúdo: fatos conferidos em 2+ fontes confiáveis (listadas na docstring e na descrição); lendas tratadas como lendas; **nada de violência gráfica** (sugerir com túmulo, vela, silhueta). Shorts: 5 cenas contando o encerramento, ~60–80 palavras, **30–40 s** (gancho forte no 1º segundo). Longos: 35–45 cenas, ~900–1.150 palavras (5–8 min), um "loop aberto" a cada 1–2 min.
 
 ## Gerar
 ```
@@ -64,7 +64,8 @@ No Buffer, `create_post` no canal acima com `saveToDraft: true`, `schedulingType
 `dueAt` em -03:00, `assets: [{video: {url}}]`, `text` = descrição (com os capítulos nos longos), e
 `metadata.youtube` = `{type: 'short'|'regularVideo', title, categoryId: '27', privacy: 'public', madeForKids: false, isAiGenerated: true}`.
 Antes de criar, confira com `list_posts` se já existe post no mesmo horário: se existir um rascunho, atualize-o com `edit_post` em vez de criar outro.
-O Buffer não envia thumbnail personalizada para o YouTube: a thumb dos longos é enviada no YouTube Studio pelo usuário (avise com o link do `_thumb.jpg`).
+O Buffer não envia thumbnail personalizada para o YouTube nem preenche o "Vídeo relacionado" dos Shorts: depois de publicados, no YouTube Studio, envie a thumb dos longos e ligue cada Short ao seu longo (pelo navegador do app, com a conta do usuário, ou avise o usuário com o link do `_thumb.jpg`).
+Títulos dos longos sem "| Tinta & Sombra" no fim.
 Quando o usuário responder "sim" ao lote, os rascunhos são agendados (status "Agendado" no calendário).
 
 Nunca publique nem agende sem o "sim" explícito do usuário para aquele lote. Nunca apague branches, posts ou linhas do calendário.

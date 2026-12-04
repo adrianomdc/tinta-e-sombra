@@ -34,11 +34,6 @@ def cenas():
     b.balao(s, 700, 480, 'O REGISTRO!', 56, cauda=(-40, 80))
     S.append(s)
 
-    s = Scene("Reconhecer o herói seria admitir que o sistema tinha falhado. Então, tudo ficou em segredo.",
-              "Um herói seria admitir *a falha*. Tudo virou *segredo*.", en="A hero meant admitting failure. It all became secret.")
-    with s.at(540, 900, 1.6): d.pergaminho(s, 300, 260, linhas=4)
-    s.text("SECRETO", 'mao', 80, (540, 600), RED)
-    S.append(s)
 
     s = Scene("O mundo só conheceu a história quinze anos depois. E Petrov sempre disse: só fiz o meu trabalho.",
               "O mundo só soube *15 anos depois*. Ele dizia: *\"só fiz meu trabalho\"*.", en="The world learned 15 years later. He said: \"I just did my job.\"")

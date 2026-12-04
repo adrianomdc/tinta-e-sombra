@@ -26,11 +26,11 @@ def cena_final(fmt='short', gancho=None, gancho_leg=None, gancho_en=None):
     """
     from . import desenhos as d, bonecos as b
     if fmt == 'short':
-        narr = (gancho + ' ' if gancho else '') + "Inscreva-se, curte e compartilha. A história não esquece. Mas às vezes, ela esconde."
+        narr = (gancho + ' ' if gancho else '') + "Inscreva-se no Tinta e Sombra."
         leg = gancho_leg or "A história não esquece. Mas às vezes, ela *esconde*."
         en = gancho_en or "History never forgets. But sometimes, it hides."
         sc = Scene(narr, leg + " *Inscreva-se, curta e compartilhe!*",
-                   en=en + " Subscribe, like and share!", min_dur=5.0, pad=1.5)
+                   en=en + " Subscribe, like and share!", min_dur=4.0, pad=1.0)
         sc.text("TINTA & SOMBRA", 'sc', 92, (540, 330))
         with sc.at(540, 600, 0.45): d.penapena_logo(sc)
         with sc.at(300, 1200): b.boneco(sc, 460, 'feliz', 'joinha')

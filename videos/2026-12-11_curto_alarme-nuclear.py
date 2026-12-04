@@ -27,11 +27,6 @@ def cenas():
         with s.at(560 + k * 95, G): d.missil(s, 300, RED)
     S.append(s)
 
-    s = Scene("O protocolo mandava avisar os chefes. E isso podia levar a um contra-ataque nuclear.",
-              "Avisar os chefes podia levar a um *contra-ataque nuclear*.", en="Reporting it could lead to a nuclear counterattack.")
-    with s.at(300, 820, 1.4): d.telefone_antigo(s, 1.0)
-    with s.at(760, G): b.boneco(s, 440, 'bravo', 'apontar', chapeu='cartola', flip=True)
-    S.append(s)
 
     s = Scene("Mas algo não fazia sentido. Um ataque de verdade não começaria com só cinco mísseis.",
               "Um ataque de verdade *não teria só 5 mísseis*.", en="A real attack wouldn't have just 5 missiles.")

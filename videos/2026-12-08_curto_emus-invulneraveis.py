@@ -24,13 +24,6 @@ def cenas():
     with s.at(880, G): d.emu(s, 300, correndo=True, olhar='debochado')
     S.append(s)
 
-    s = Scene("No terreno esburacado, o caminhão não alcançava as aves. E ninguém conseguia mirar.",
-              "O caminhão *não alcançava* as aves. Ninguém conseguia *mirar*.", en="The truck couldn't catch the birds. No one could aim.")
-    d.chao(s, 80, 1000, G)
-    with s.at(360, G): d.caminhao(s, 460, inclinado=-8)
-    b.grito(s, 360, 760, 'TUM! TUM!', 80)
-    with s.at(820, G): d.emu(s, 320, correndo=True)
-    S.append(s)
 
     s = Scene("O major Meredith calculou: cerca de dez balas para cada emu abatido.",
               "O major calculou: *10 balas* para cada emu.", en="The major calculated: 10 bullets per emu.")
