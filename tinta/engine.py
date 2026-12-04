@@ -387,28 +387,32 @@ def build_video(scenes, fmt, out_mp4, workdir):
 def build_thumbnail(scene, words, red_word, out_png):
     """Thumbnail 1280x720: o desenho da cena (formato 'longo', reduzido) à esquerda + até 3 palavras grandes à direita."""
     W, H = 1920, 1080
+    # Amplia o desenho para ocupar a metade esquerda: em tamanho de miniatura, desenho pequeno some.
+    xs = [x for pts, _, _ in scene.strokes for x, _ in pts]; ys = [y for pts, _, _ in scene.strokes for _, y in pts]
+    k = min(1080 / max(1, max(xs) - min(xs)), 960 / max(1, max(ys) - min(ys)))
+    tx = lambda x, y: (40 + (x - min(xs)) * k + (1080 - (max(xs) - min(xs)) * k) / 2, 60 + (y - min(ys)) * k + (960 - (max(ys) - min(ys)) * k) / 2)
     img = make_paper(W, H, seed=11)
     ink = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(ink)
     fl = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for poly, color, alpha, _ in scene.fills:
-        ImageDraw.Draw(fl).polygon(poly, fill=color + (alpha,))
+        ImageDraw.Draw(fl).polygon([tx(x, y) for x, y in poly], fill=color + (min(255, alpha + 60),))
     for i, (pts, w, color) in enumerate(scene.strokes):
-        p = [(x * SS, y * SS) for x, y in jitter(resample(pts, 5), i)]
-        d.line(p, fill=color + (255,), width=w * SS + 2, joint='curve')
+        p = [(x * SS, y * SS) for x, y in (tx(*q) for q in jitter(resample(pts, 5), i))]
+        d.line(p, fill=color + (255,), width=int((w * 2.6 + 3) * SS), joint='curve')  # traço grosso: legível em 320 px
     img.alpha_composite(fl); img.alpha_composite(ink.resize((W, H), Image.BILINEAR))
-    img = img.crop((0, 0, 1920, 1080))
     dr = ImageDraw.Draw(img)
     for txt, kind, size, pos, color, anchor, _ in scene.texts:  # textos da cena (ex.: CROATOAN no poste)
-        dr.text(pos, txt, font=font(kind, size), fill=color + (255,), anchor=anchor)
-    dr.rectangle((1180, 0, 1920, 1080), fill=PAPER + (240,))
-    y = 540 - 95 * len(words)
+        dr.text(tx(*pos), txt, font=font(kind, int(size * k)), fill=color + (255,), anchor=anchor)
+    dr.rectangle((1170, 0, 1920, 1080), fill=INK + (255,))  # painel escuro: contraste máximo com o papel
+    y = 540 - 115 * len(words)
     for w in words:
-        size = 170
+        size = 260
         f = font('mao', size)
-        while dr.textlength(w.upper(), font=f) > 680 and size > 80:
+        while dr.textlength(w.upper(), font=f) > 680 and size > 90:
             size -= 10; f = font('mao', size)
-        dr.text((1550, y + 95), w.upper(), font=f, fill=(RED if w == red_word else INK) + (255,), anchor='mm')
-        y += 190
+        c = (220, 40, 40) if w == red_word else PAPER
+        dr.text((1545, y + 115), w.upper(), font=f, fill=c + (255,), anchor='mm', stroke_width=8, stroke_fill=c + (255,))
+        y += 230
     img.convert('RGB').resize((1280, 720), Image.LANCZOS).save(out_png, quality=92)
     return out_png
