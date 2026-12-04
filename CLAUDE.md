@@ -66,6 +66,16 @@ No Buffer, `create_post` no canal acima com `saveToDraft: true`, `schedulingType
 Antes de criar, confira com `list_posts` se já existe post no mesmo horário: se existir um rascunho, atualize-o com `edit_post` em vez de criar outro.
 O Buffer não envia thumbnail personalizada para o YouTube nem preenche o "Vídeo relacionado" dos Shorts: depois de publicados, no YouTube Studio, envie a thumb dos longos e ligue cada Short ao seu longo (pelo navegador do app, com a conta do usuário, ou avise o usuário com o link do `_thumb.jpg`).
 Títulos dos longos sem "| Tinta & Sombra" no fim.
+
+## Inglês (EUA e países de língua inglesa)
+Para cada vídeo, escreva `videos/<nome>_en.txt` (seções `# title`, `# description` com `{capitulos}` nos longos, `# chapters`, `# narration` com uma linha por cena, na ordem de `cenas()`, incluindo CTA e encerramento; adaptação natural, não tradução literal; no inglês o canal é "Ink and Shadow"). Depois do build:
+```
+python en.py videos/<arquivo>.py [caminho/do/video.mp4]   # out/<nome>_en.mp3, _en.srt e _en.txt, no tempo exato das cenas
+```
+Se avisar velocidade acima de ~1,15 numa cena, encurte a frase e rode de novo. Envie os três arquivos para `en/` no branch de mídia da semana.
+
+## Pós-publicação (no YouTube Studio, pelo navegador do app, no mesmo dia)
+Para cada vídeo que foi ao ar: (1) longo: enviar a capa `_thumb.jpg`; (2) Legendas → definir idioma Português (Brasil) se pedir → Adicionar idioma "Inglês" → Título e descrição de `_en.txt` → Legendas: Enviar arquivo "com marcação de tempo" com `_en.srt` → Publicar; (3) se os Recursos avançados estiverem ativos: faixa de áudio `_en.mp3` em Inglês e o "Vídeo relacionado" de cada Short apontando para o seu longo. O seletor de arquivo do Studio é preenchido por JavaScript (fetch do arquivo no raw.githubusercontent + DataTransfer), sem abrir a janela do sistema.
 Quando o usuário responder "sim" ao lote, os rascunhos são agendados (status "Agendado" no calendário).
 
 Nunca publique nem agende sem o "sim" explícito do usuário para aquele lote. Nunca apague branches, posts ou linhas do calendário.
