@@ -359,10 +359,8 @@ def synth_audio(scenes, windows, narr_wavs, out_wav, sr=44100):
     sf.write(out_wav, mix.astype(np.float32), sr)
 
 # ---------------- pipeline completo ----------------
-def build_video(scenes, fmt, out_mp4, workdir):
-    from . import tts
-    os.makedirs(workdir, exist_ok=True)
-    wavs, lens = tts.narrate([sc.narr for sc in scenes], workdir)
+def durar(scenes, lens):
+    """Duração de cada cena a partir da narração (também usada pela faixa em inglês)."""
     for i, (sc, L) in enumerate(zip(scenes, lens)):
         if i == 0:
             sc.dur = round(L + 1.3, 2)
@@ -370,6 +368,12 @@ def build_video(scenes, fmt, out_mp4, workdir):
             sc.dur = round(L + 2.6, 2)
         else:
             sc.dur = round(max(sc.min_dur, L + sc.pad), 2)
+
+def build_video(scenes, fmt, out_mp4, workdir):
+    from . import tts
+    os.makedirs(workdir, exist_ok=True)
+    wavs, lens = tts.narrate([sc.narr for sc in scenes], workdir)
+    durar(scenes, lens)
     print(f'  narração: {sum(lens):.1f}s; vídeo: {sum(sc.dur for sc in scenes):.1f}s', flush=True)
     files, windows = render_scenes(scenes, fmt, workdir)
     lst = os.path.join(workdir, 'lista.txt')
