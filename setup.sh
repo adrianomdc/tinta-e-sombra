@@ -18,3 +18,9 @@ R=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 [ -f "$C/kokoro-v1.0.onnx" ] || curl -sL -o "$C/kokoro-v1.0.onnx" "$R/kokoro-v1.0.onnx"
 which ffmpeg >/dev/null || { echo "ffmpeg não encontrado"; exit 1; }
 echo "ambiente pronto"
+
+# Causo de Pescador: fonte de desenho animado (Luckiest Guy, licença OFL)
+if [ ! -f ~/.cache/tinta/fonts/LuckiestGuy.ttf ]; then
+  (cd /tmp && npm pack @fontsource/luckiest-guy --silent >/dev/null && tar xzf fontsource-luckiest-guy-*.tgz && \
+   python3 -c "from fontTools.ttLib import TTFont; f=TTFont('package/files/luckiest-guy-latin-400-normal.woff'); f.flavor=None; f.save('$HOME/.cache/tinta/fonts/LuckiestGuy.ttf')")
+fi

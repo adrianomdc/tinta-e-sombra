@@ -2,3 +2,5 @@ work/
 out/
 __pycache__/
 *.pyc
+causo/out/
+causo/work/
