@@ -5,7 +5,7 @@
 NOME = 2026-12-07_longo_roda-de-causo-1 ou 2026-12-07_curto_lampiao.
 """
 import sys, os, importlib.util
-from motor import F, render, capa
+from motor import F, render, capa, vozes
 
 HOOK_TEASER = ('A roda de causo completa é hoje, às sete da noite, aqui no canal. Inscreve aí, sô!',
                'Roda de causo completa *HOJE às 19h*!', 'Full story tonight at 7 PM!')
@@ -40,6 +40,8 @@ def main():
     os.makedirs('out', exist_ok=True)
     trabalhos = [(f"{lg['data']}_longo_{lg['slug']}", 'longo', falas_longo(sem, lg), lg) for lg in sem.LONGOS]
     trabalhos += [(f"{sh['data']}_curto_{sh['slug']}", 'short', falas_curto(sem, sh), sh) for sh in sem.SHORTS]
+    if '--vozes' in sys.argv:  # gera todas as falas da semana de uma vez, antes dos renders em paralelo
+        return vozes([f for t in trabalhos for f in t[2]])
     for nome, fmt, falas, meta in trabalhos:
         if so and so != nome:
             continue

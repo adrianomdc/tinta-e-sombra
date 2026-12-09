@@ -473,15 +473,38 @@ def efeito(tipo):
         return 0.4 * np.sign(np.sin(2 * np.pi * 220 * tt)) * np.exp(-tt * 3)
     return np.zeros(1)
 
+# ------------------------------------------------------------------ voz
+CACHE_VOZ = os.path.expanduser('~/.cache/tinta/voz')
+CBX = os.path.expanduser('~/.cache/tinta/cbx/bin/python')
+REF = "Era uma vez um pescador muito contador de história. Todo domingo ele ia pro rio com o cumpadi, e voltava com um causo novo pra contar na venda."
+
+def vozes(falas):
+    """Um wav por fala, no Chatterbox, com o timbre Kokoro de cada personagem como molde. Cache compartilhado entre vídeos."""
+    import hashlib, json, subprocess
+    os.makedirs(CACHE_VOZ, exist_ok=True)
+    refs = {}
+    for v in set(VOZ.values()):
+        d = os.path.join(CACHE_VOZ, 'ref_' + v); os.makedirs(d, exist_ok=True)
+        refs[v] = tts.narrate([REF], d, v, 0.95)[0][0]
+    saidas, job = [], []
+    for fa in falas:
+        v = VOZ[fa.quem]
+        p = os.path.join(CACHE_VOZ, hashlib.md5((v + fa.texto).encode()).hexdigest()[:12] + '.wav')
+        if not os.path.exists(p) and p not in {j[2] for j in job}: job.append([fa.texto, refs[v], p])
+        saidas.append(p)
+    for i in range(0, len(job), 15):  # lotes pequenos: o processo do modelo cresce na memória com o tempo
+        jf = os.path.join(CACHE_VOZ, f'job_{os.getpid()}.json'); json.dump(job[i:i + 15], open(jf, 'w'))
+        subprocess.run([CBX, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voz_cbx.py'), jf], check=True)
+    return saidas
+
 # ------------------------------------------------------------------ montagem
 def render(falas, fmt, saida, work, amostra=False):
     """Gera o vídeo (ou quadros de amostra). Devolve [(início_s, fala)] para capítulos."""
     import soundfile as sf
     os.makedirs(work, exist_ok=True)
     audios = []
-    for fa in falas:
-        w, _ = tts.narrate([fa.texto], work, VOZ[fa.quem], 0.95)
-        a, sr = sf.read(w[0])
+    for w in vozes(falas):
+        a, sr = sf.read(w)
         if sr != SR: a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)
         audios.append(a)
     durs = [len(a) / SR + (1.0 if i == 0 else 0.6) + (1.6 if fa.cena in ('capitulo',) else 0) for i, (a, fa) in enumerate(zip(audios, falas))]

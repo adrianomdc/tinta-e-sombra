@@ -182,17 +182,17 @@ ABERTURA = 'Puxa uma cadeira, que hoje tem roda de causo! Cinco lorotas fresquin
 FECHO = '\n\nCausos populares de pescador, que circulam em várias versões pelo Brasil e pela internet, recontados pelo canal.\n\nInscreva-se, curta e compartilhe com o seu cumpadi pescador!\n\n#causo #pescaria #humor'
 
 LONGOS = [
-    dict(data='2026-12-07', slug='roda-de-causo-1', abertura=ABERTURA, titulo_tela='Puxa uma cadeira, sô!', sub='Nº 1',
+    dict(data='2026-12-09', slug='roda-de-causo-1', abertura=ABERTURA, titulo_tela='Puxa uma cadeira, sô!', sub='Nº 1',
          causos=['lampiao', 'cobra', 'tatu', 'relogio', 'trator'],
          thumb=dict(causo='lampiao', fala=5, palavras=['LAMPIÃO', 'ACESO?!'], vermelha='ACESO?!'),
          titulo='Roda de Causo #1: O Lampião Aceso e Outras Lorotas de Pescador 🎣',
          descricao='Cinco causos de pescador numa roda só: o lampião que saiu aceso do fundo do açude, a cobra que voltou atrás de pinga, o tatu no anzol, o relógio na barriga do pintado e o dourado que levou o trator.\n\n{capitulos}' + FECHO),
-    dict(data='2026-12-09', slug='roda-de-causo-2', abertura=ABERTURA, titulo_tela='Puxa uma cadeira, sô!', sub='Nº 2',
+    dict(data='2026-12-11', slug='roda-de-causo-2', abertura=ABERTURA, titulo_tela='Puxa uma cadeira, sô!', sub='Nº 2',
          causos=['sardinha', 'mosquito', 'palavras', 'foto', 'rio'],
          thumb=dict(causo='mosquito', fala=3, palavras=['MOSQUITO', 'GIGANTE'], vermelha='GIGANTE'),
          titulo='Roda de Causo #2: O Mosquito do Pantanal e Outras Lorotas 🦟',
          descricao='Mais cinco causos de pescador: a sardinha que não coube no navio, os mosquitos do Pantanal, as palavras que congelaram de frio, a foto que pesou dez quilos e o peixe que secou o rio.\n\n{capitulos}' + FECHO),
-    dict(data='2026-12-11', slug='roda-de-causo-3', abertura=ABERTURA, titulo_tela='Puxa uma cadeira, sô!', sub='Nº 3',
+    dict(data='2026-12-13', slug='roda-de-causo-3', abertura=ABERTURA, titulo_tela='Puxa uma cadeira, sô!', sub='Nº 3',
          causos=['boi', 'frigideira', 'viola', 'jacare', 'anzol'],
          thumb=dict(causo='boi', fala=2, palavras=['PESCOU', 'UM BOI!'], vermelha='UM BOI!'),
          titulo='Roda de Causo #3: O Pescador que Fisgou um Boi e Outras Lorotas 🐂',
@@ -204,11 +204,10 @@ def _sh(data, slug, causo, tipo, titulo, resumo):
     return dict(data=data, slug=slug, causo=causo, tipo=tipo, titulo=titulo, descricao=f'{resumo} {gancho}' + FECHO)
 
 SHORTS = [
-    _sh('2026-12-07', 'lampiao', 'lampiao', 'teaser', 'Ele pescou um lampião… e ainda tava ACESO! 🎣 #shorts', 'O Tonho jurou que pescou um lambari de três quilos. O Bené respondeu com um lampião aceso.'),
-    _sh('2026-12-08', 'cobra', 'cobra', 'corte', 'Deu pinga pra cobra… e ela voltou com outro sapo! 🐍 #shorts', 'O Tonho trocou o sapo da cobra por um gole de pinga. Meia hora depois, ela voltou.'),
-    _sh('2026-12-09', 'mosquito', 'mosquito', 'teaser', 'Os mosquitos do Pantanal queriam levar ele pra casa! 🦟 #shorts', 'Uma noite no Pantanal, dois mosquitos do tamanho de um galinho garnisé.'),
-    _sh('2026-12-10', 'palavras', 'palavras', 'corte', 'Fez tanto frio que as palavras CONGELARAM! 🥶 #shorts', 'O inverno em que a conversa congelava no ar e só derretia no sol.'),
-    _sh('2026-12-11', 'boi', 'boi', 'teaser', 'Ele jogou o anzol e fisgou um BOI! 🐂 #shorts', 'A linha do Tonho atravessou o rio e enganchou no nariz de um boi bravo.'),
-    _sh('2026-12-12', 'jacare', 'jacare', 'corte', 'Ele atravessou o rio em cima de um JACARÉ! 🐊 #shorts', 'A ponte caiu, o Bené tinha um casamento, e no rio tinha um jacaré dormindo.'),
-    _sh('2026-12-13', 'tatu', 'tatu', 'corte', 'Pescou um tatu… e disse que era o terceiro do dia! 😂 #shorts', 'A turma pregou uma peça no Tonho. A resposta dele ninguém esperava.'),
+    _sh('2026-12-09', 'lampiao', 'lampiao', 'teaser', 'Ele pescou um lampião… e ainda tava ACESO! 🎣 #shorts', 'O Tonho jurou que pescou um lambari de três quilos. O Bené respondeu com um lampião aceso.'),
+    _sh('2026-12-10', 'cobra', 'cobra', 'corte', 'Deu pinga pra cobra… e ela voltou com outro sapo! 🐍 #shorts', 'O Tonho trocou o sapo da cobra por um gole de pinga. Meia hora depois, ela voltou.'),
+    _sh('2026-12-11', 'mosquito', 'mosquito', 'teaser', 'Os mosquitos do Pantanal queriam levar ele pra casa! 🦟 #shorts', 'Uma noite no Pantanal, dois mosquitos do tamanho de um galinho garnisé.'),
+    _sh('2026-12-12', 'palavras', 'palavras', 'corte', 'Fez tanto frio que as palavras CONGELARAM! 🥶 #shorts', 'O inverno em que a conversa congelava no ar e só derretia no sol.'),
+    _sh('2026-12-13', 'boi', 'boi', 'teaser', 'Ele jogou o anzol e fisgou um BOI! 🐂 #shorts', 'A linha do Tonho atravessou o rio e enganchou no nariz de um boi bravo.'),
+    # jacaré e tatu: Shorts adiados (semana começou na quarta, 09/12, por causa da troca de voz)
 ]

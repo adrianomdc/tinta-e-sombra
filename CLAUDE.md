@@ -8,7 +8,7 @@ Histórias de pescador — causos populares que circulam pelo Brasil e pela inte
 - **7 Shorts por semana**, todo dia às **12:00**. **Todo Short é um causo de uma Roda da mesma semana**: no dia da Roda, teaser ("a roda de causo completa é hoje, às sete da noite"); nos outros dias, corte ("a roda completa já tá no canal"). 2 Shorts por Roda + 1 terceiro corte da Roda mais forte.
 
 ## Como é feito (pasta `causo/`)
-- `motor.py`: desenho, câmera, cenas, objetos, legendas (PT grande + EN pequena), áudio (Kokoro + viola sintetizada + efeitos), render.
+- `motor.py`: desenho, câmera, cenas, objetos, legendas (PT grande + EN pequena), áudio (voz Chatterbox Multilingual com o timbre Kokoro de cada personagem como molde, via `voz_cbx.py` no venv `~/.cache/tinta/cbx`; cache em `~/.cache/tinta/voz`) + viola sintetizada + efeitos, render.
 - `build.py`: monta os vídeos da semana a partir de `semanas/AAAA-MM-DD.py` (segunda-feira da semana). Modelo: `semanas/2026-12-07.py`.
 - Um causo (`C(titulo, en, prop, falas)`) é escrito uma vez e vira Short (vertical) e capítulo da Roda (horizontal).
 - Fala: `F(quem, texto_falado, legenda, legenda_en, L=False, **cena)`.
@@ -28,6 +28,7 @@ Histórias de pescador — causos populares que circulam pelo Brasil e pela inte
 ```
 bash setup.sh                                             # dependências e voz (uma vez); fonte LuckiestGuy em ~/.cache/tinta/fonts (veja setup.sh)
 cd causo && python build.py semanas/AAAA-MM-DD.py --amostra --so NOME   # quadros em work/NOME/ — OLHE antes de renderizar
+cd causo && python build.py semanas/AAAA-MM-DD.py --vozes              # TODAS as falas da semana primeiro (~9 s por segundo de fala, ~2 h; rode em segundo plano)
 cd causo && python build.py semanas/AAAA-MM-DD.py                       # todos os vídeos em out/ (+ _thumb.jpg e _capitulos.txt nos longos)
 ```
 Render: Short ~3 min, longo ~18 min (2 núcleos: rode longos e Shorts em paralelo). Confira com ffprobe: Shorts < 60 s.

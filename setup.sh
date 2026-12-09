@@ -24,3 +24,8 @@ if [ ! -f ~/.cache/tinta/fonts/LuckiestGuy.ttf ]; then
   (cd /tmp && npm pack @fontsource/luckiest-guy --silent >/dev/null && tar xzf fontsource-luckiest-guy-*.tgz && \
    python3 -c "from fontTools.ttLib import TTFont; f=TTFont('package/files/luckiest-guy-latin-400-normal.woff'); f.flavor=None; f.save('$HOME/.cache/tinta/fonts/LuckiestGuy.ttf')")
 fi
+
+# Causo de Pescador: voz Chatterbox Multilingual (modelo aberto; precisa de huggingface.co e *.hf.co liberados na rede)
+if [ ! -x ~/.cache/tinta/cbx/bin/python ]; then
+  python3 -m venv ~/.cache/tinta/cbx && ~/.cache/tinta/cbx/bin/pip install -q chatterbox-tts "setuptools<81"
+fi
