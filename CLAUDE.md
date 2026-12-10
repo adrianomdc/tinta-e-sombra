@@ -5,7 +5,8 @@ Histórias de pescador — causos populares que circulam pelo Brasil e pela inte
 
 ## Agenda (horário de Brasília)
 - **3 vídeos longos por semana** ("Roda de Causo nº N", 5 causos cada, ~4–5 min), segunda, quarta e sexta às **19:00**.
-- **7 Shorts por semana**, todo dia às **12:00**. **Todo Short é um causo de uma Roda da mesma semana**: no dia da Roda, teaser ("a roda de causo completa é hoje, às sete da noite"); nos outros dias, corte ("a roda completa já tá no canal"). 2 Shorts por Roda + 1 terceiro corte da Roda mais forte.
+- **14 Shorts por semana**, 2 por dia, às **12:00** e às **18:00**. **Todo Short é um causo de uma Roda da mesma semana** (14 dos 15 causos; fica de fora o mais fraco). `tipo`: teaser quando sai no dia da Roda, antes dela; corte nos outros casos (só muda a frase da descrição).
+- Por quê (dados do canal, 09/12/2026): 96,6% das visualizações vêm do feed de Shorts; as Rodas quase não têm público. Nos Shorts, quem abriu com personagem fazendo uma afirmação absurda segurou 46–54% do público no início; quem abriu com a narradora apresentando a cena segurou 37%.
 
 ## Como é feito (pasta `causo/`)
 - `motor.py`: desenho, câmera, cenas, objetos, legendas (PT grande + EN pequena), áudio (voz Chatterbox Multilingual com o timbre Kokoro de cada personagem como molde, via `voz_cbx.py` no venv `~/.cache/tinta/cbx`; cache em `~/.cache/tinta/voz`) + viola sintetizada + efeitos, render.
@@ -13,7 +14,9 @@ Histórias de pescador — causos populares que circulam pelo Brasil e pela inte
 - Um causo (`C(titulo, en, prop, falas)`) é escrito uma vez e vira Short (vertical) e capítulo da Roda (horizontal).
 - Fala: `F(quem, texto_falado, legenda, legenda_en, L=False, **cena)`.
   - `quem`: `narr`, `tonho` ou `bene`. Números **por extenso** no texto falado; na legenda, algarismos e 1–2 destaques entre `*asteriscos*`.
-  - `L=True`: só entra no vídeo longo (prosa entre os compadres). O Short usa as outras falas: 6–8 falas, **30–45 s**, gancho forte na 1ª fala.
+  - `L=True`: só entra no vídeo longo (prosa entre os compadres). O Short usa as outras falas: 6–8 falas, **25–40 s**.
+  - **Regras do Short (viralização):** a 1ª fala sem `L` é SEMPRE o Tonho ou o Bené fazendo a afirmação absurda ("Bené, eu pesquei um peixe que fala!"), nunca a narradora apresentando a cena (apresentação vai com `L=True`). Algo acontece na tela já na 1ª fala (`balao`, `obj` com `anim`, `fx`). A última fala é a virada/piada, curta, e o vídeo acaba nela (o motor já corta o cartão final e emenda no começo: loop). Narradora no meio só se for indispensável.
+  - O título do Short aparece fixo no alto do vídeo o tempo todo (o motor faz sozinho): escreva-o como gancho curto de até ~45 letras, com 1–2 palavras em CAIXA ALTA (ficam amarelas), um emoji e `#shorts` no fim. Ex.: "Ele pescou um lampião... e tava ACESO! 🎣 #shorts".
   - Cena (padrão `conversa`, os dois na canoa): `noite=True`, `cam='largo'|'meio'|'tonho'|'bene'|'obj'`, `canoa=False`, `gente=False`,
     `tonho=D(olho=..., braco=..., emo=...)`, `bene=D(...)`, `obj=D(p=objeto, x, y, s, anim)` ou lista, `balao=objeto` (+`balao_anim`),
     `fx='?'|'!'`, `sfx='boing'|'splash'|'sopro'|'buzina'` (+`sfx_t` 0..1).
@@ -36,6 +39,7 @@ Render: Short ~3 min, longo ~18 min (2 núcleos: rode longos e Shorts em paralel
 ## Publicar (rascunhos sempre; agendar só depois do "sim" do usuário para o lote)
 Mídia num branch por semana `causo-AAAA-MM-DD` (segunda da semana) em github.com/adrianomdc/tinta-e-sombra (`git init` numa pasta temporária, copie `out/*.mp4` e `out/*_thumb.jpg`, commit, push). Link: `https://raw.githubusercontent.com/adrianomdc/tinta-e-sombra/causo-AAAA-MM-DD/<arquivo>` (confira HTTP 200).
 Buffer: organização `6b0dff511fabd9d13497e805`, canal YouTube `6b0e08c78541f09ecbff24fe` (plano grátis: máx. 10 agendados). `create_post` com `saveToDraft: true`, `schedulingType: automatic`, `mode: customScheduled`, `dueAt` em -03:00, `assets: [{video: {url}}]`, `text` = descrição (capítulos de `out/<nome>_capitulos.txt` no lugar de `{capitulos}`), `metadata.youtube` = `{type: 'short'|'regularVideo', title, categoryId: '23', privacy: 'public', madeForKids: false, isAiGenerated: true}`. Antes, `list_posts`: se houver rascunho no mesmo horário, use `edit_post`.
+Descrição do Short: 1 frase de gancho + pergunta pra comentar ("E ocê, já ouviu lorota maior? Conta aí 👇") + frase da Roda + o fecho de sempre.
 Fila contínua (pedido do usuário em 09/12/2026): a tarefa agendada "Repor fila do Buffer" roda às 12:10 e 19:10 e transforma os rascunhos futuros mais próximos em agendados, mantendo sempre 10 na fila. A produção semanal só cria rascunhos.
 Pós-publicação (YouTube Studio pelo navegador do app): enviar a capa `_thumb.jpg` de cada longo (o Buffer não envia) e, se os Recursos avançados estiverem ativos, ligar cada Short ao seu longo em "Vídeo relacionado". O seletor de arquivo do Studio é preenchido por JavaScript (fetch do raw.githubusercontent + DataTransfer).
 

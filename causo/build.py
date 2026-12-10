@@ -7,11 +7,6 @@ NOME = 2026-12-07_longo_roda-de-causo-1 ou 2026-12-07_curto_lampiao.
 import sys, os, importlib.util
 from motor import F, render, capa, vozes
 
-HOOK_TEASER = ('A roda de causo completa é hoje, às sete da noite, aqui no canal. Inscreve aí, sô!',
-               'Roda de causo completa *HOJE às 19h*!', 'Full story tonight at 7 PM!')
-HOOK_CORTE = ('Esse e outros causos tão na roda de causo completa, aqui no canal. Inscreve aí, sô!',
-              'A roda completa *JÁ TÁ NO CANAL*!', 'The full video is on the channel!')
-
 def falas_longo(sem, lg):
     out = [F('narr', lg['abertura'], lg['titulo_tela'], lg.get('abertura_en', 'A fishing tall-tale round!'), cena='titulo',
              l1='RODA DE', l2='CAUSO', sub=lg['sub'], prop=sem.CAUSOS[lg['causos'][0]].prop)]
@@ -29,9 +24,13 @@ def falas_longo(sem, lg):
     return out
 
 def falas_curto(sem, sh):
-    c = sem.CAUSOS[sh['causo']]
-    texto, leg, en = HOOK_TEASER if sh['tipo'] == 'teaser' else HOOK_CORTE
-    return [f for f in c.falas if not f.so_longo] + [F('narr', texto, '', '', cena='fim', l1='INSCREVE AÍ, SÔ!', l2=leg.replace('*', ''))]
+    # sem cartão final: o Short termina na piada e volta pro começo (loop); chamada pra Roda só na descrição
+    return [f for f in sem.CAUSOS[sh['causo']].falas if not f.so_longo]
+
+def gancho(titulo):
+    """Título do Short vira o texto fixo no alto: sem emoji/#shorts, palavras em CAIXA ALTA em amarelo."""
+    t = ''.join(ch for ch in titulo.replace('#shorts', '').replace('…', '...') if ord(ch) < 0x2000).strip()
+    return ' '.join(f'*{w}*' if len(w.strip('!?.,…')) > 1 and w.strip('!?.,…').isupper() else w for w in t.split())
 
 def main():
     path = sys.argv[1]; amostra = '--amostra' in sys.argv
@@ -45,7 +44,8 @@ def main():
     for nome, fmt, falas, meta in trabalhos:
         if so and so != nome:
             continue
-        marcas, T = render(falas, fmt, os.path.join('out', nome + '.mp4'), os.path.join('work', nome), amostra)
+        marcas, T = render(falas, fmt, os.path.join('out', nome + '.mp4'), os.path.join('work', nome), amostra,
+                           topo=gancho(meta['titulo']) if fmt == 'short' else None)
         print(f'{nome}: {T:.1f}s' + (' (amostra)' if amostra else ''))
         if fmt == 'longo' and not amostra:
             caps = [(st, getattr(fa, 'capitulo')) for st, fa in marcas if hasattr(fa, 'capitulo')]

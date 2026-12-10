@@ -454,10 +454,10 @@ def camera(fmt, fala, u):
     k0, k1, cx, cy = CAM[fmt][pre]
     return k0 + (k1 - k0) * ease(u), cx, cy
 
-def legenda(t, txt, en):
-    """Legenda em português (grande; *trecho* em amarelo) e, menor, em inglês."""
+def legenda(t, txt, en, topo_y=None, tam=None):
+    """Legenda em português (grande; *trecho* em amarelo) e, menor, em inglês. Com topo_y: texto preso no alto (gancho do Short)."""
     W, H = t.W, t.H
-    tam, larg = (78, 940) if t.fmt == 'short' else (62, 1600)
+    tam, larg = (tam or 78, 940) if t.fmt == 'short' else (tam or 62, 1600)
     f = ImageFont.truetype(FONT, tam * SS)
     palavras = []
     for i, p in enumerate(txt.split('*')):
@@ -474,7 +474,7 @@ def legenda(t, txt, en):
             cur.append(w)
     linhas.append(cur)
     base = 1560 if t.fmt == 'short' else H - 150
-    y = base - tam * 1.2 * (len(linhas) - 1) - (0 if t.fmt == 'short' else 20)
+    y = topo_y if topo_y is not None else base - tam * 1.2 * (len(linhas) - 1) - (0 if t.fmt == 'short' else 20)
     for ln in linhas:
         x = (W * SS - f.getlength(' '.join(w for w, _ in ln))) / 2
         for w, c in ln:
@@ -545,8 +545,11 @@ def vozes(falas):
     return saidas
 
 # ------------------------------------------------------------------ montagem
-def render(falas, fmt, saida, work, amostra=False):
-    """Gera o vídeo (ou quadros de amostra). Devolve [(início_s, fala)] para capítulos."""
+def render(falas, fmt, saida, work, amostra=False, topo=None):
+    """Gera o vídeo (ou quadros de amostra). Devolve [(início_s, fala)] para capítulos.
+    Short: fala já no 1º quadro, pausas curtas, termina logo após a última fala (loop) e mostra `topo` (gancho) no alto o tempo todo."""
+    curto = fmt == 'short'
+    ini, gap, fim_ = (0.1, 0.3, 0.5) if curto else (1.0, 0.6, 1.8)
     import soundfile as sf
     os.makedirs(work, exist_ok=True)
     audios = []
@@ -554,12 +557,12 @@ def render(falas, fmt, saida, work, amostra=False):
         a, sr = sf.read(w)
         if sr != SR: a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)
         audios.append(a)
-    durs = [len(a) / SR + (1.0 if i == 0 else 0.6) + (1.6 if fa.cena in ('capitulo',) else 0) for i, (a, fa) in enumerate(zip(audios, falas))]
-    durs[-1] += 1.8
+    durs = [len(a) / SR + (ini if i == 0 else gap) + (1.6 if fa.cena in ('capitulo',) else 0) for i, (a, fa) in enumerate(zip(audios, falas))]
+    durs[-1] += fim_
     starts = np.cumsum([0] + durs[:-1]); T = float(sum(durs))
     voz = np.zeros(int(SR * T) + SR)
     for i, (st, a) in enumerate(zip(starts, audios)):
-        o = int((st + (0.6 if i == 0 else 0.25)) * SR); voz[o:o + len(a)] += a
+        o = int((st + (min(0.6, ini) if i == 0 else min(0.25, gap / 2))) * SR); voz[o:o + len(a)] += a
     hop = SR // FPS
     env = np.array([np.sqrt(np.mean(voz[k * hop:(k + 1) * hop] ** 2)) for k in range(int(T * FPS) + 2)])
     env = np.clip(env / (np.percentile(env[env > 0], 90) + 1e-9), 0, 1)
@@ -580,6 +583,9 @@ def render(falas, fmt, saida, work, amostra=False):
         if fa.cena == 'conversa':
             t.k, t.cx, t.cy = 1.0, 540, 960
             legenda(t, fa.leg, fa.en)
+        if topo and curto:
+            t.k, t.cx, t.cy = 1.0, 540, 960
+            legenda(t, topo, '', topo_y=230, tam=84)
         return t.final()
     if amostra:
         for i, (st, d, fa) in enumerate(zip(starts, durs, falas)):
