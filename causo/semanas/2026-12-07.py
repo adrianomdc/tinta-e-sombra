@@ -201,7 +201,7 @@ LONGOS = [
 
 def _sh(data, slug, causo, tipo, titulo, resumo):
     gancho = 'A roda de causo completa é hoje, às 19h, no canal.' if tipo == 'teaser' else 'A roda de causo completa já está no canal.'
-    return dict(data=data, slug=slug, causo=causo, tipo=tipo, titulo=titulo, descricao=f'{resumo} {gancho}' + FECHO)
+    return dict(data=data, slug=slug, causo=causo, tipo=tipo, titulo=titulo, descricao=f'{resumo}\n\nE ocê, já ouviu lorota maior? Conta aí 👇\n\n{gancho}' + FECHO)
 
 SHORTS = [
     _sh('2026-12-07', 'lampiao', 'lampiao', 'teaser', 'Ele pescou um lampião… e ainda tava ACESO! 🎣 #shorts', 'O Tonho jurou que pescou um lambari de três quilos. O Bené respondeu com um lampião aceso.'),
@@ -211,4 +211,10 @@ SHORTS = [
     _sh('2026-12-11', 'boi', 'boi', 'teaser', 'Ele jogou o anzol e fisgou um BOI! 🐂 #shorts', 'A linha do Tonho atravessou o rio e enganchou no nariz de um boi bravo.'),
     _sh('2026-12-12', 'jacare', 'jacare', 'corte', 'Ele atravessou o rio em cima de um JACARÉ! 🐊 #shorts', 'A ponte caiu, o Bené tinha um casamento, e no rio tinha um jacaré dormindo.'),
     _sh('2026-12-13', 'tatu', 'tatu', 'corte', 'Pescou um tatu… e disse que era o terceiro do dia! 😂 #shorts', 'A turma pregou uma peça no Tonho. A resposta dele ninguém esperava.'),
+    # 09/12: formato novo (gancho fixo, sem cartão final) e 2º Short do dia às 18:00
+    _sh('2026-12-10', 'trator', 'trator', 'corte', 'O peixe levou o TRATOR pro fundo do rio! 🚜 #shorts', 'Dez homens e um trator contra um dourado. Adivinha quem ganhou.'),
+    _sh('2026-12-11', 'frigideira', 'frigideira', 'teaser', 'Os lambaris pulam SOZINHOS na frigideira! 🍳 #shorts', 'No açude do sogro do Bené, os lambaris são educados demais.'),
+    _sh('2026-12-12', 'sardinha', 'sardinha', 'corte', 'A sardinha NÃO COUBE no navio! 🐟 #shorts', 'O avô do Bené pescou uma sardinha. O navio quase afundou.'),
+    _sh('2026-12-13', 'relogio', 'relogio', 'corte', 'O peixe dava CORDA no relógio dele! ⌚ #shorts', 'O relógio caiu no rio. Cinco anos depois, voltou funcionando.'),
+    _sh('2026-12-13', 'anzol', 'anzol', 'corte', 'O peixe voltou 25 anos depois… e PISCOU! 🐟 #shorts', 'O Tonho soltou um dourado novinho. Vinte e cinco anos depois, ele voltou.'),
 ]
