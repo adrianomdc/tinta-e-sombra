@@ -193,7 +193,7 @@ LONGOS = [
 
 def _sh(data, slug, causo, tipo, titulo, resumo):
     gancho = 'A roda de causo completa é hoje, às 19h, no canal.' if tipo == 'teaser' else 'A roda de causo completa já está no canal.'
-    return dict(data=data, slug=slug, causo=causo, tipo=tipo, titulo=titulo, descricao=f'{resumo} {gancho}' + FECHO)
+    return dict(data=data, slug=slug, causo=causo, tipo=tipo, titulo=titulo, descricao=f'{resumo}\n\nE ocê, já ouviu lorota maior? Conta aí 👇\n\n{gancho}' + FECHO)
 
 SHORTS = [
     _sh('2026-12-14', 'cachorro', 'cachorro', 'teaser', 'O cachorro dele anda EM CIMA da água! 🐶 #shorts', 'O Bené mostrou o cachorro que corre por cima do rio. O Tonho só achou um defeito.'),
@@ -203,4 +203,12 @@ SHORTS = [
     _sh('2026-12-18', 'arremesso', 'arremesso', 'teaser', 'Jogou a linha tão longe que pescou no PARAGUAI! 🎣 #shorts', 'O arremesso do Tonho atravessou a fronteira, e o peixe veio falando espanhol.'),
     _sh('2026-12-19', 'genio', 'genio', 'corte', 'O peixe deu 3 desejos… e o último não teve jeito! 👑 #shorts', 'O Tonho pescou um peixe mágico. Dois desejos deram certo.'),
     _sh('2026-12-20', 'troco', 'troco', 'corte', 'Botou dinheiro no anzol… e o peixe DEU O TROCO! 💸 #shorts', 'Sem minhoca, o Bené pôs uma nota de dez no anzol. O peixe respondeu.'),
+    # 09/12: 2º Short do dia, às 18:00 (formato novo)
+    _sh('2026-12-14', 'olhos', 'olhos', 'teaser', 'O rabo do peixe tava em OUTRA CIDADE! 🐟 #shorts', 'O Tonho mediu o tucunaré de um olho pro outro. O rabo ficou pra outro dia.'),
+    _sh('2026-12-15', 'calor', 'calor', 'corte', 'Fez tanto calor que o rio FERVEU! 🔥 #shorts', 'O peixe já saía cozido, e o milharal virou pipoca.'),
+    _sh('2026-12-16', 'escama', 'escama', 'teaser', 'Uma escama só cobriu o GALINHEIRO! 🐓 #shorts', 'O Bené guardou uma escama de pacu de lembrança. Virou telhado.'),
+    _sh('2026-12-17', 'minhoca', 'minhoca', 'corte', 'A minhoca dele PESCOU um peixe! 🪱 #shorts', 'No quintal do Tonho, as minhocas nascem do tamanho de cobra.'),
+    _sh('2026-12-18', 'cocega', 'cocega', 'teaser', 'Ele pesca fazendo CÓCEGA no peixe! 😂 #shorts', 'O segredo do Bené pra pescar sem anzol é uma pena de galinha.'),
+    _sh('2026-12-19', 'chuva', 'chuva', 'corte', 'Choveu PEIXE do céu! ☔ #shorts', 'A tempestade levou o rio lá pra cima e devolveu tudo, com peixe e tudo.'),
+    _sh('2026-12-20', 'canoa', 'canoa', 'corte', 'O peixe virou MOTOR da canoa! 🚤 #shorts', 'A canoa furou no meio do rio, e um dourado resolveu ajudar.'),
 ]
