@@ -5,7 +5,8 @@ Histórias de pescador — causos populares que circulam pelo Brasil e pela inte
 
 ## Agenda (horário de Brasília)
 - **3 vídeos longos por semana** ("Roda de Causo nº N", 5 causos cada, ~4–5 min), segunda, quarta e sexta às **19:00**.
-- **14 Shorts por semana**, 2 por dia, às **12:00** e às **18:00**. **Todo Short é um causo de uma Roda da mesma semana** (14 dos 15 causos; fica de fora o mais fraco). `tipo`: teaser quando sai no dia da Roda, antes dela; corte nos outros casos (só muda a frase da descrição).
+- **7 Shorts por semana**, 1 por dia: às **12:00** em segunda, quarta, sexta e domingo, e às **13:00** em terça, quinta e sábado (dia seguinte a uma Roda). **Todo Short é um causo de uma Roda da mesma semana** (os 7 melhores dos 15). `tipo`: teaser quando sai no dia da Roda; corte nos outros (só muda a frase da descrição).
+- **Limite do Buffer grátis: 2 posts no YouTube a cada 24 h (janela móvel).** Mais que isso falha ("daily posting limit"). A agenda acima foi montada para nunca passar disso; não acrescente posts fora dela. (Em 11/12/2026 o usuário escolheu ficar no plano grátis com 1 Short por dia.) Shorts que sobraram ficam como rascunho no Buffer com a tag `reserva` e nunca entram na fila sozinhos.
 - Por quê (dados do canal, 09/12/2026): 96,6% das visualizações vêm do feed de Shorts; as Rodas quase não têm público. Nos Shorts, quem abriu com personagem fazendo uma afirmação absurda segurou 46–54% do público no início; quem abriu com a narradora apresentando a cena segurou 37%.
 
 ## Como é feito (pasta `causo/`)
