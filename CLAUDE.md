@@ -1,7 +1,7 @@
 # Causo de Pescador — produção automática
 
 Canal de YouTube **@causodepescador** (o mesmo canal que antes era "Tinta & Sombra"; o manual antigo está em `arquivo/`).
-Histórias de pescador — causos populares que circulam pelo Brasil e pela internet, exagerados de propósito — em **desenho animado colorido** no espírito dos desenhos clássicos (traço preto grosso, cores chapadas, raios girando na abertura), com **personagens originais**: o **Tonho Lorota** (barrigudo, camisa vermelha, bigode, voz `pm_santa`) e o **cumpadi Bené** (magro, camisa azul, voz `pm_alex`), com uma **narradora** (`pf_dora`). Linguajar **matuto** ("ocê", "uai", "sô", "num", "tiquim", plural caipira: "dois metro", "as palavra"). Nunca use personagens com dono (Pica-pau etc.). Por enquanto **só YouTube**.
+Histórias de pescador — causos populares que circulam pelo Brasil e pela internet, exagerados de propósito — em **desenho animado colorido** no espírito dos desenhos clássicos (traço preto grosso, cores chapadas, raios girando na abertura), com **personagens originais**: o **Tonho Lorota** (barrigudo, camisa vermelha, bigode, voz `pm_santa`) e o **cumpadi Bené** (magro, camisa azul, voz `pm_alex`), com uma **narradora** (`pf_dora`). Fala **do interior, leve e natural** — como um tio do interior conversa de verdade: "cê", "tá", "pra", "né", um "uai" ou "rapaz" de vez em quando (no máximo 1 marca regional por fala). **Não** escreva caipira forçado ("ocê", "num", "tiquim", "sô" em toda frase, plural caipira "dois metro"): soa caricato, a voz sintética pronuncia mal e o público estranha (dados de 15/12/2026). Nunca use personagens com dono (Pica-pau etc.). Por enquanto **só YouTube**.
 
 ## Agenda (horário de Brasília)
 - **3 vídeos longos por semana** ("Roda de Causo nº N", 5 causos cada, ~4–5 min), segunda, quarta e sexta às **19:00**.
@@ -16,8 +16,13 @@ Histórias de pescador — causos populares que circulam pelo Brasil e pela inte
 - Um causo (`C(titulo, en, prop, falas)`) é escrito uma vez e vira Short (vertical) e capítulo da Roda (horizontal).
 - Fala: `F(quem, texto_falado, legenda, legenda_en, L=False, **cena)`.
   - `quem`: `narr`, `tonho` ou `bene`. Números **por extenso** no texto falado; na legenda, algarismos e 1–2 destaques entre `*asteriscos*`.
-  - `L=True`: só entra no vídeo longo (prosa entre os compadres). O Short usa as outras falas: 6–8 falas, **25–40 s**.
+  - `L=True`: só entra no vídeo longo (prosa entre os compadres). O Short usa as outras falas: 5–7 falas, **20–30 s**.
   - **Regras do Short (viralização):** a 1ª fala sem `L` é SEMPRE o Tonho ou o Bené fazendo a afirmação absurda ("Bené, eu pesquei um peixe que fala!"), nunca a narradora apresentando a cena (apresentação vai com `L=True`). Algo acontece na tela já na 1ª fala (`balao`, `obj` com `anim`, `fx`). A última fala é a virada/piada, curta, e o vídeo acaba nela (o motor já corta o cartão final e emenda no começo: loop). Narradora no meio só se for indispensável.
+  - **Diálogo (o que segurou público em 15/12/2026: boi 55%, cachorro 49%, relógio 48%; trator 16% e frigideira 34% perderam):**
+    - Estrutura de piada: **afirmação absurda e concreta** (entende-se sem contexto: nada de "Peixe forte?") → **2 escaladas**, cada uma mais absurda ("e tinha dois metro" → "e me pediu o celular") → **reação do Bené** (desconfiado/irônico) → **virada** que pega o ouvinte de surpresa, de preferência retomando algo dito antes (callback).
+    - Falas curtas: **no máximo 12 palavras**, uma ideia por fala, ritmo de pingue-pongue entre os dois. Nada de explicação; o desenho mostra.
+    - A piada final tem 4–9 palavras e é dita pelo Bené (desmascarando) ou pelo Tonho (dobrando a mentira). O motor dá um zoom seco nela.
+    - Antes de usar o causo, responda: "dá pra contar a graça numa frase?" e "a última fala surpreende?". Se não, troque o causo.
   - O título do Short aparece fixo no alto do vídeo o tempo todo (o motor faz sozinho): escreva-o como gancho curto de até ~45 letras, com 1–2 palavras em CAIXA ALTA (ficam amarelas), um emoji e `#shorts` no fim. Ex.: "Ele pescou um lampião... e tava ACESO! 🎣 #shorts".
   - Cena (padrão `conversa`, os dois na canoa): `noite=True`, `cam='largo'|'meio'|'tonho'|'bene'|'obj'`, `canoa=False`, `gente=False`,
     `tonho=D(olho=..., braco=..., emo=...)`, `bene=D(...)`, `obj=D(p=objeto, x, y, s, anim)` ou lista, `balao=objeto` (+`balao_anim`),
@@ -41,7 +46,7 @@ Render: Short ~3 min, longo ~18 min (2 núcleos: rode longos e Shorts em paralel
 ## Publicar (rascunhos sempre; agendar só depois do "sim" do usuário para o lote)
 Mídia num branch por semana `causo-AAAA-MM-DD` (segunda da semana) em github.com/adrianomdc/tinta-e-sombra (`git init` numa pasta temporária, copie `out/*.mp4` e `out/*_thumb.jpg`, commit, push). Link: `https://raw.githubusercontent.com/adrianomdc/tinta-e-sombra/causo-AAAA-MM-DD/<arquivo>` (confira HTTP 200).
 Buffer: organização `6b0dff511fabd9d13497e805`, canal YouTube `6b0e08c78541f09ecbff24fe` (plano grátis: máx. 10 agendados). `create_post` com `saveToDraft: true`, `schedulingType: automatic`, `mode: customScheduled`, `dueAt` em -03:00, `assets: [{video: {url}}]`, `text` = descrição (capítulos de `out/<nome>_capitulos.txt` no lugar de `{capitulos}`), `metadata.youtube` = `{type: 'short'|'regularVideo', title, categoryId: '23', privacy: 'public', madeForKids: false, isAiGenerated: true}`. Antes, `list_posts`: se houver rascunho no mesmo horário, use `edit_post`.
-Descrição do Short: 1 frase de gancho + pergunta pra comentar ("E ocê, já ouviu lorota maior? Conta aí 👇") + frase da Roda + o fecho de sempre.
+Descrição do Short: 1 frase de gancho + pergunta pra comentar ("E você, já ouviu lorota maior? Conta aí 👇") + frase da Roda + o fecho de sempre.
 Fila contínua (pedido do usuário em 09/12/2026): a tarefa agendada "Repor fila do Buffer" roda às 12:10 e 19:10 e transforma os rascunhos futuros mais próximos em agendados, mantendo sempre 10 na fila. A produção semanal só cria rascunhos.
 Pós-publicação (YouTube Studio pelo navegador do app): enviar a capa `_thumb.jpg` de cada longo (o Buffer não envia) e, se os Recursos avançados estiverem ativos, ligar cada Short ao seu longo em "Vídeo relacionado". O seletor de arquivo do Studio é preenchido por JavaScript (fetch do raw.githubusercontent + DataTransfer).
 

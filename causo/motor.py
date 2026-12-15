@@ -56,12 +56,29 @@ class Tela:
     def texto(self, xy, s, tam, cor=BRANCO, borda=10, anchor='mm'):
         f = ImageFont.truetype(FONT, max(8, int(tam * self.k * SS)))
         self.d.text(self.m(*xy), s, font=f, fill=cor, stroke_width=self.w(borda), stroke_fill=PRETO, anchor=anchor)
+    def elip_s(self, cx, cy, rx, ry, cor, lw=6, brilho=True):
+        """Elipse com sombreado de desenho animado: lado de baixo/direita mais escuro, brilho no alto à esquerda."""
+        rx, ry = abs(rx), abs(ry)
+        self.elip(cx, cy, rx, ry, esc(cor), 0)
+        self.elip(cx - 0.1 * rx, cy - 0.12 * ry, 0.88 * rx, 0.86 * ry, cor, 0)
+        if brilho: self.elip(cx - 0.42 * rx, cy - 0.48 * ry, 0.2 * rx, 0.11 * ry, clr(cor), 0)
+        if lw: self.elip(cx, cy, rx, ry, None, lw)
+    def poly_s(self, pts, cor, lw=6):
+        """Polígono (convexo) com sombreado: mesma forma encolhida para o alto/esquerda na cor base."""
+        mx = sum(p[0] for p in pts) / len(pts); my = sum(p[1] for p in pts) / len(pts)
+        w = max(p[0] for p in pts) - min(p[0] for p in pts); h = max(p[1] for p in pts) - min(p[1] for p in pts)
+        self.poly(pts, esc(cor), 0)
+        self.poly([(mx + (px - mx) * 0.88 - 0.05 * w, my + (py - my) * 0.9 - 0.05 * h) for px, py in pts], cor, 0)
+        if lw: self.d.polygon(self.p(pts), outline=PRETO, width=self.w(lw))
     def tela_texto(self, xy, s, tam, cor=BRANCO, borda=10, anchor='mm'):
         """Texto em coordenadas da tela (fora da câmera)."""
         f = ImageFont.truetype(FONT, int(tam * SS))
         self.d.text((xy[0] * SS, xy[1] * SS), s, font=f, fill=cor, stroke_width=borda * SS, stroke_fill=PRETO, anchor=anchor)
     def final(self):
         return self.im.reduce(SS)
+
+def esc(c, k=0.74): return tuple(int(v * k) for v in c)
+def clr(c, k=0.45): return tuple(int(v + (255 - v) * k) for v in c)
 
 def ceu(fmt, noite=False):
     W, H = FORMATOS[fmt]
@@ -82,11 +99,13 @@ def raios(t, f, cores=((255, 200, 40), (255, 140, 40)), giro=0.8):
 
 # ------------------------------------------------------------------ cenário
 def sol(t, x, y, f):
+    for r, c in ((150, (255, 240, 170)), (118, (255, 228, 120))): t.elip(x, y, r, r, c, 0)  # brilho
     for k in range(12):
         a = math.radians(k * 30 + f * 2)
-        t.linha([(x + 95 * math.cos(a), y + 95 * math.sin(a)), (x + 140 * math.cos(a), y + 140 * math.sin(a))], 10, (255, 200, 40))
-    t.elip(x, y, 80, 80, (255, 220, 60))
+        t.linha([(x + 100 * math.cos(a), y + 100 * math.sin(a)), (x + 145 * math.cos(a), y + 145 * math.sin(a))], 10, (255, 190, 40))
+    t.elip_s(x, y, 80, 80, (255, 215, 50))
     t.elip(x - 25, y - 10, 9, 12, PRETO, 0); t.elip(x + 25, y - 10, 9, 12, PRETO, 0)
+    t.elip(x - 45, y + 18, 14, 9, (255, 160, 120), 0); t.elip(x + 45, y + 18, 14, 9, (255, 160, 120), 0)
     t.linha(arco(x, y + 5, 35, 20, 160), 6)
 
 def lua(t, x, y, f):
@@ -100,14 +119,27 @@ def nuvem(t, x, y, s=1.0):
             t.elip(x + dx * s, y + dy * s, (r - d) * s, (r - d) * s * 0.8, BRANCO, lw)
 
 def ondas(t, f, noite=False):
-    for j, y in enumerate(range(1150, 2300, 110)):
-        t.linha([(x, y + 10 * math.sin(x / 60 + f / 8 + j)) for x in range(-800, 1900, 20)], 6, (60, 90, 160) if noite else (120, 200, 250))
+    for j, y in enumerate(range(1170, 2400, 100)):
+        x0 = (f * (2 + j % 3) + j * 137) % 260
+        for x in range(-900 + int(x0), 2000, 260):  # traços de brilho que andam, mais curtos ao longe
+            t.linha([(x, y), (x + 60 + j * 4, y)], 5, (70, 100, 170) if noite else (190, 235, 255))
+
+def arvore(t, x, y, s, noite=False):
+    t.ret(x - 12 * s, y - 70 * s, x + 12 * s, y, (120, 80, 45), 5)
+    c = (40, 95, 60) if noite else (70, 160, 70)
+    for dx, dy, r in ((-40, -110, 55), (40, -110, 55), (0, -160, 65)): t.elip_s(x + dx * s, y + dy * s, r * s, r * s * 0.9, c, 5, brilho=False)
 
 def paisagem(t, f, noite=False):
-    verde = ((40, 90, 60), (30, 70, 50)) if noite else ((90, 180, 80), (60, 150, 60))
-    t.poly([(-900, 1000), (180, 760), (420, 940), (640, 720), (900, 900), (1300, 760), (2000, 900), (2000, 1080), (-900, 1080)], verde[0])
-    t.poly([(-900, 1040), (260, 900), (560, 1020), (820, 930), (2000, 1000), (2000, 1100), (-900, 1100)], verde[1])
-    t.ret(-900, 1080, 2000, 2600, (20, 50, 110) if noite else (40, 140, 210), lw=0)
+    longe = (60, 70, 120) if noite else (150, 185, 225)
+    t.poly([(-900, 1000), (-300, 720), (60, 880), (420, 640), (760, 860), (1100, 680), (2000, 900), (2000, 1080), (-900, 1080)], longe, 0)
+    verde = ((40, 90, 60), (30, 70, 50)) if noite else ((110, 195, 85), (75, 165, 70))
+    t.poly([(-900, 1000), (180, 780), (420, 940), (640, 760), (900, 910), (1300, 780), (2000, 900), (2000, 1080), (-900, 1080)], verde[0], 6)
+    t.poly([(180, 780), (420, 940), (300, 1080), (60, 1080)], esc(verde[0], 0.86), 0)  # face na sombra dos morros
+    t.poly([(640, 760), (900, 910), (820, 1080), (560, 1080)], esc(verde[0], 0.86), 0)
+    for x, y, sc in ((-120, 985, 0.8), (40, 990, 0.65), (930, 975, 0.75), (1090, 985, 0.9), (1300, 990, 0.7)): arvore(t, x, y, sc, noite)
+    t.poly([(-900, 1040), (260, 960), (560, 1030), (820, 965), (2000, 1010), (2000, 1100), (-900, 1100)], verde[1], 6)
+    agua = (20, 50, 110) if noite else (45, 150, 215)
+    for k, y in enumerate(range(1080, 2600, 260)): t.ret(-900, y, 2000, y + 260, esc(agua, 1 - 0.07 * k), 0)  # mais funda embaixo
     t.linha([(-900, 1080), (2000, 1080)], 8)
     for x in (-300, 40, 95, 990, 1040, 1400):  # taboas
         t.linha([(x, 1120), (x + 10, 930)], 7, (70, 120, 40)); t.elip(x + 11, 950, 12, 34, (130, 80, 40), 4)
@@ -116,9 +148,11 @@ def paisagem(t, f, noite=False):
     ondas(t, f, noite)
 
 def canoa(t, cx, cy):
-    t.poly([(cx - 420, cy), (cx + 420, cy), (cx + 330, cy + 110), (cx - 330, cy + 110)], (170, 95, 45), 8)
-    t.linha([(cx - 400, cy + 25), (cx + 400, cy + 25)], 6)
-    for x in (-250, 0, 250): t.linha([(cx + x, cy + 30), (cx + x, cy + 105)], 5)
+    t.elip(cx, cy + 130, 450, 28, (35, 120, 185), 0)  # reflexo na água
+    t.poly_s([(cx - 420, cy), (cx + 420, cy), (cx + 330, cy + 115), (cx - 330, cy + 115)], (175, 100, 50), 8)
+    t.ret(cx - 425, cy - 14, cx + 425, cy + 8, (130, 70, 35), 6)  # borda
+    for x in (-250, 0, 250): t.linha([(cx + x, cy + 30), (cx + x, cy + 108)], 5, (120, 65, 30))
+    for k in range(3): t.linha([(cx - 360 + k * 30, cy + 50 + k * 22), (cx + 360 - k * 30, cy + 50 + k * 22)], 3, (150, 85, 40))  # tábuas
 
 # ------------------------------------------------------------------ personagens (originais)
 def chapeu(t, x, y, cor):
@@ -130,12 +164,13 @@ def pessoa(t, x, y, nome, f, boca=0.0, olho='normal', braco='vara', emo=None):
     """Tonho (barrigudo, camisa vermelha, bigode) ou Bené (magro, camisa azul). (x, y) = cintura."""
     tonho = nome == 'tonho'
     pele, camisa = ((240, 175, 130), (230, 70, 60)) if tonho else ((200, 140, 95), (60, 120, 220))
-    y -= 18 * boca  # quica quando fala
+    y -= 18 * boca + 4 * math.sin(f / 14 + (0 if tonho else 2))  # quica quando fala + respira
     if tonho:
-        t.elip(x, y - 70, 120, 135, camisa, 7)
+        t.elip_s(x, y - 70, 120, 135, camisa, 7)
         for k in (-60, 0, 60): t.linha([(x + k, y - 195), (x + k, y + 55)], 4, (170, 40, 40))
     else:
-        t.poly([(x - 90, y - 200), (x + 90, y - 200), (x + 105, y + 40), (x - 105, y + 40)], camisa, 7)
+        t.poly_s([(x - 90, y - 200), (x + 90, y - 200), (x + 105, y + 40), (x - 105, y + 40)], camisa, 7)
+        t.poly([(x - 35, y - 200), (x, y - 160), (x + 35, y - 200)], BRANCO, 5)  # gola
         t.linha([(x, y - 190), (x, y + 30)], 4, (40, 80, 170))
     def braco_(pts):
         t.linha(pts, 26); t.linha(pts, 16, camisa)
@@ -154,9 +189,10 @@ def pessoa(t, x, y, nome, f, boca=0.0, olho='normal', braco='vara', emo=None):
         braco_([(x - s * 95, y - 160), (x - s * 175, y - 90), (x - s * 110, y - 40)])
     elif braco == 'segura':  # mãos à frente segurando um objeto
         for s in (-1, 1): braco_([(x + s * 90, y - 160), (x + s * 120, y - 60), (x + s * 40, y - 80)])
-    hx, hy = x + 10 * math.sin(f / 9), y - 330
-    t.elip(hx, hy, 120, 115, pele, 7)
+    hx, hy = x + 10 * math.sin(f / 9) + 14 * boca * math.sin(f / 2.5), y - 330  # cabeça balança mais ao falar
     t.elip(hx - 120, hy + 5, 22, 32, pele, 6); t.elip(hx + 120, hy + 5, 22, 32, pele, 6)
+    t.elip_s(hx, hy, 120, 115, pele, 7)
+    for s_ in (-1, 1): t.elip(hx + s_ * 72, hy + 35, 24, 14, clr((235, 110, 110), 0.25), 0)  # bochecha
     pisca = (f % 97) < 3
     for s in (-1, 1):
         ex = hx + s * 45
@@ -173,9 +209,12 @@ def pessoa(t, x, y, nome, f, boca=0.0, olho='normal', braco='vara', emo=None):
     t.elip(hx + 8, hy + 20, 38, 30, (225, 110, 100) if tonho else (180, 100, 70), 6)
     if tonho:
         t.poly([(hx - 70, hy + 55), (hx, hy + 40), (hx + 70, hy + 55), (hx + 45, hy + 70), (hx, hy + 58), (hx - 45, hy + 70)], (90, 60, 40), 5)
-    if boca > 0.15:
-        t.elip(hx + 5, hy + 80 + 6 * boca, 34, 10 + 28 * boca, (120, 20, 30), 6)
-        t.elip(hx + 5, hy + 92 + 18 * boca, 18, 6 + 8 * boca, (230, 90, 100), 0)
+    if boca > 0.06:  # boca abre na medida da voz (antes só abria acima de 0.15 e ficava travada)
+        b = min(1.0, boca)
+        t.elip(hx + 5, hy + 80 + 6 * b, 30 + 10 * b, 8 + 32 * b, (120, 20, 30), 6)
+        top = hy + 80 + 6 * b - (8 + 32 * b)
+        if b > 0.3: t.ret(hx - 13, top + 5, hx + 23, top + 5 + 11 * b, BRANCO, 0)  # dentes de cima
+        t.elip(hx + 5, hy + 90 + 20 * b, 16 + 4 * b, 4 + 9 * b, (230, 90, 100), 0)
     elif emo in ('bravo', 'triste'):
         t.linha(arco(hx + 5, hy + 110, 40, 210, 330), 7)
     else:
@@ -566,6 +605,7 @@ def render(falas, fmt, saida, work, amostra=False, topo=None):
     hop = SR // FPS
     env = np.array([np.sqrt(np.mean(voz[k * hop:(k + 1) * hop] ** 2)) for k in range(int(T * FPS) + 2)])
     env = np.clip(env / (np.percentile(env[env > 0], 90) + 1e-9), 0, 1)
+    env = np.convolve(env, [0.25, 0.5, 0.25], mode='same')  # boca sem tremido quadro a quadro
     mus = trilha(T)
     duck = np.convolve(np.repeat(np.where(env > 0.05, 0.12, 0.35), hop)[:len(mus)], np.ones(2400) / 2400, mode='same')
     mix = voz[:len(mus)] + mus * duck
@@ -577,6 +617,9 @@ def render(falas, fmt, saida, work, amostra=False, topo=None):
     bases = {n: ceu(fmt, n) for n in (False, True)}
     def quadro(fa, fr, u):
         k, cx, cy = camera(fmt, fa, u)
+        if curto and fa is falas[-1] and fa.cena == 'conversa':  # piada final: zoom seco + tremida curta
+            k *= 1 + 0.14 * ease(min(1.0, u * 8)); a = max(0.0, 1 - u * 5)
+            cx += 14 * a * math.sin(fr * 2.1); cy += 10 * a * math.cos(fr * 2.7)
         t = Tela(fmt, bases[bool(fa.o.get('noite'))], k, cx, cy)
         b = float(env[min(fr, len(env) - 1)]) if fa.quem != 'narr' else 0.0
         CENAS[fa.cena](t, fr, u, b, fa.quem, fa.o)
