@@ -399,6 +399,108 @@ def p_peixe_rei(t, x, y, s, f):
             (x - 20 * s, y - 130 * s), (x - 15 * s, y - 50 * s)], (255, 215, 40), 6)
     if (f // 6) % 2: explosao(t, x + 150 * s, y - 120 * s, 35 * s)  # brilho mágico
 
+# --- semana 21/12/2026
+def p_lua(t, x, y, s, f, fase=1.0):
+    for r, c in ((150, (255, 250, 210)), (120, (255, 245, 190))): t.elip(x, y, r * s * (1 + 0.04 * math.sin(f / 4)), r * s, c, 0)
+    t.elip_s(x, y, 100 * s, 100 * s, (255, 240, 160), 6)
+    for dx, dy, r in ((-30, -20, 16), (35, 25, 12), (10, 50, 9)): t.elip(x + dx * s, y + dy * s, r * s, r * s, (235, 215, 130), 0)
+
+def p_bota(t, x, y, s, f):
+    c = (130, 80, 40)
+    t.poly_s([(x - 50 * s, y - 120 * s), (x + 30 * s, y - 120 * s), (x + 35 * s, y + 20 * s), (x + 110 * s, y + 40 * s), (x + 115 * s, y + 90 * s), (x - 55 * s, y + 90 * s)], c, 7)
+    t.ret(x - 60 * s, y + 80 * s, x + 120 * s, y + 100 * s, (60, 40, 25), 5)
+    for k in range(3): t.elip(x + (20 - 40 * k) * s, y + 110 * s + (f * 3 + k * 20) % 60, 7 * s, 9 * s, (150, 210, 255), 3)  # pingando
+
+def p_peixe_etiqueta(t, x, y, s, f):
+    t.linha([(x - 20 * s, y - 50 * s), (x + 20 * s, y - 150 * s)], 3)
+    p_peixe(t, x, y, s, f, (230, 225, 210), (200, 190, 170))
+    t.ret(x - 10 * s, y - 220 * s, x + 170 * s, y - 140 * s, BRANCO, 5)
+    t.texto((x + 80 * s, y - 180 * s), 'R$ 12,90', 34 * s, (220, 50, 40), 2)
+
+def p_celular(t, x, y, s, f):
+    tr = 6 * math.sin(f * 2) * s if (f // 10) % 2 else 0
+    t.ret(x - 60 * s + tr, y - 110 * s, x + 60 * s + tr, y + 110 * s, (40, 40, 50), 7)
+    t.ret(x - 48 * s + tr, y - 90 * s, x + 48 * s + tr, y + 80 * s, (120, 200, 255), 3)
+    t.elip(x + tr, y + 95 * s, 8 * s, 8 * s, (90, 90, 100), 2)
+    if (f // 10) % 2: t.texto((x + 130 * s, y - 120 * s), 'TRIM!', 50 * s, AMARELO, 6)
+
+def p_senha(t, x, y, s, f):
+    t.ret(x - 90 * s, y - 120 * s, x + 90 * s, y + 120 * s, (250, 245, 225), 7)
+    t.texto((x, y - 70 * s), 'SENHA', 40 * s, (60, 60, 60), 2); t.texto((x, y + 20 * s), '40', 110 * s, (220, 50, 40), 4)
+    for k in range(4): t.linha([(x - 90 * s + k * 60 * s, y + 120 * s), (x - 60 * s + k * 60 * s, y + 135 * s), (x - 30 * s + k * 60 * s, y + 120 * s)], 5)
+
+def p_fila(t, x, y, s, f):
+    for k in range(3): p_peixe(t, x - 170 * s + k * 170 * s, y + 10 * math.sin(f / 4 + k) * s, 0.45 * s, f + k * 9, *(((250, 180, 40), (240, 120, 30)) if k == 1 else ()))
+
+def p_dourado_pescador(t, x, y, s, f):
+    t.linha([(x - 60 * s, y - 20 * s), (x - 200 * s, y - 260 * s)], 8, (120, 70, 30))
+    t.linha([(x - 200 * s, y - 260 * s), (x - 250 * s, y + 60 * s + 15 * math.sin(f / 5) * s)], 2)
+    p_dourado(t, x, y, s, f)
+    t.elip(x - 30 * s, y - 60 * s, 110 * s, 18 * s, (230, 200, 120), 5); t.poly_s([(x - 80 * s, y - 60 * s), (x - 60 * s, y - 120 * s), (x + 10 * s, y - 120 * s), (x + 20 * s, y - 60 * s)], (230, 200, 120), 5)
+
+def p_bau(t, x, y, s, f):
+    a = 10 + 8 * math.sin(f / 4)  # tampa abrindo e fechando
+    t.ret(x - 140 * s, y - 30 * s, x + 140 * s, y + 100 * s, (150, 90, 40), 7)
+    t.poly([(x - 140 * s, y - 30 * s), (x + 140 * s, y - 30 * s), (x + 130 * s, y - 100 * s - a * s), (x - 130 * s, y - 100 * s - a * s)], (170, 105, 50), 7)
+    for k in (-90, 90): t.ret(x + (k - 12) * s, y - 100 * s, x + (k + 12) * s, y + 100 * s, (240, 200, 60), 4)
+    t.ret(x - 22 * s, y - 40 * s, x + 22 * s, y + 10 * s, (240, 200, 60), 5)
+
+def p_bilhete(t, x, y, s, f):
+    a = math.radians(5 * math.sin(f / 6)); R = lambda px, py: (x + (px * math.cos(a) - py * math.sin(a)) * s, y + (px * math.sin(a) + py * math.cos(a)) * s)
+    t.poly([R(-130, -90), R(130, -90), R(130, 90), R(-130, 90)], (255, 250, 220), 6)
+    for k in range(4): t.linha([R(-100, -50 + k * 33), R(100 - (60 if k == 3 else 0), -50 + k * 33)], 4, (90, 110, 200))
+
+def p_peixe_oculos(t, x, y, s, f):
+    p_peixe(t, x, y, s, f, (90, 160, 90), (230, 120, 40))
+    for dx in (-85, -40): t.elip(x + dx * s, y - 12 * s, 24 * s, 20 * s, (30, 30, 40), 5)
+    t.linha([(x - 62 * s, y - 14 * s), (x - 63 * s, y - 14 * s)], 5); t.linha([(x - 16 * s, y - 14 * s), (x + 20 * s, y - 20 * s)], 5)
+    for k in range(8):
+        ang = math.radians(k * 45 + f * 2); t.linha([(x + 150 * s + 70 * s * math.cos(ang), y - 170 * s + 70 * s * math.sin(ang)), (x + 150 * s + 95 * s * math.cos(ang), y - 170 * s + 95 * s * math.sin(ang))], 7, (255, 200, 40))
+    t.elip_s(x + 150 * s, y - 170 * s, 55 * s, 55 * s, (255, 210, 50), 6)
+
+def p_anel(t, x, y, s, f):
+    t.elip(x, y, 80 * s, 80 * s, (240, 200, 60), 9); t.elip(x, y, 58 * s, 58 * s, None, 6)
+    t.elip(x, y - 78 * s, 26 * s, 22 * s, (200, 240, 255), 5)
+    if (f // 6) % 2: explosao(t, x + 70 * s, y - 100 * s, 25 * s)
+
+def p_chave(t, x, y, s, f):
+    t.elip(x - 80 * s, y, 45 * s, 45 * s, (200, 200, 210), 7); t.elip(x - 80 * s, y, 15 * s, 15 * s, (120, 200, 255), 4)
+    t.ret(x - 35 * s, y - 12 * s, x + 110 * s, y + 12 * s, (200, 200, 210), 6)
+    for k in (60, 95): t.ret(x + (k - 8) * s, y + 12 * s, x + (k + 8) * s, y + 40 * s, (200, 200, 210), 5)
+
+def p_controle(t, x, y, s, f):
+    t.ret(x - 45 * s, y - 130 * s, x + 45 * s, y + 130 * s, (60, 60, 70), 7)
+    t.elip(x, y - 90 * s, 18 * s, 18 * s, (230, 60, 50), 4)
+    for r in range(3):
+        for c in range(2): t.elip(x + (c * 40 - 20) * s, y - 30 * s + r * 50 * s, 12 * s, 12 * s, (200, 200, 210), 3)
+
+def p_guarda_chuva_peixe(t, x, y, s, f):
+    p_peixe(t, x + 10 * s, y + 160 * s, 0.6 * s, f, (120, 110, 100), (90, 80, 70))
+    p_guarda_chuva(t, x, y - 20 * s + 6 * math.sin(f / 5) * s, s, f, virado=False)
+
+def p_peixe_velho(t, x, y, s, f):
+    t.linha([(x - 30 * s, y + 40 * s), (x - 40 * s, y + 220 * s)], 10, (120, 70, 30)); t.linha(arco(x - 10 * s, y + 40 * s, 22 * s, 180, 360, 8), 10, (120, 70, 30))
+    p_peixe(t, x, y, s, f, (170, 180, 170), (140, 150, 140))
+    t.poly([(x - 120 * s, y + 15 * s), (x - 70 * s, y + 30 * s), (x - 110 * s, y + 150 * s + 10 * math.sin(f / 5) * s)], BRANCO, 5)  # barba
+    for k in range(3): t.ret(x - 128 * s + k * 14 * s, y + 2 * s, x - 116 * s + k * 14 * s, y + 18 * s, BRANCO, 2)  # dentadura
+
+def p_placa(t, x, y, s, f):
+    t.ret(x - 10 * s, y + 60 * s, x + 10 * s, y + 260 * s, (120, 120, 130), 5)
+    t.elip(x, y, 110 * s, 110 * s, (230, 50, 40), 8); t.elip(x, y, 82 * s, 82 * s, BRANCO, 0)
+    t.texto((x, y - 10 * s), '40', 80 * s, PRETO, 0); t.texto((x, y + 50 * s), 'km/h', 26 * s, PRETO, 0)
+    if (f // 5) % 2: explosao(t, x + 120 * s, y - 110 * s, 40 * s, BRANCO); t.texto((x + 120 * s, y - 110 * s), 'FLASH', 22 * s, PRETO, 0)
+
+def p_pao_de_queijo(t, x, y, s, f):
+    for k, (dx, dy) in enumerate(((-70, 20), (70, 20), (0, -50))):
+        t.elip_s(x + dx * s, y + dy * s, 62 * s, 55 * s, (245, 200, 110), 6)
+        t.elip(x + dx * s - 10 * s, y + dy * s - 15 * s, 14 * s, 8 * s, (255, 235, 170), 0)
+    for k in range(3): t.linha([(x + (k - 1) * 50 * s, y - 120 * s - (f * 3 + k * 25) % 50), (x + (k - 1) * 50 * s + 12 * s, y - 150 * s - (f * 3 + k * 25) % 50)], 6, (230, 230, 230))
+
+def p_corda(t, x, y, s, f):
+    for k in range(5): t.elip(x - 80 * s + k * 40 * s, y + 6 * math.sin(f / 4 + k) * s, 30 * s, 45 * s, (220, 180, 110), 6)
+    t.linha([(x + 100 * s, y), (x + 180 * s, y + 70 * s)], 12, (220, 180, 110))
+
+
 PROPS = {n[2:]: fn for n, fn in globals().items() if n.startswith('p_')}
 
 def explosao(t, x, y, r, cor=AMARELO):
